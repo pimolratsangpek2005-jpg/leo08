@@ -1,0 +1,4725 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>DISASTER LAB — ภารกิจนักวิเคราะห์ภัยพิบัติ</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+--bg:#02070d;
+--panel:#081724;
+--panel2:#0c2130;
+--line:#285066;
+--cyan:#54dfff;
+--blue:#3b82f6;
+--green:#42e8a0;
+--yellow:#ffd34d;
+--orange:#ff9e43;
+--red:#ff4f5e;
+--text:#edfaff;
+--muted:#91a9b8
+}
+
+html,body{
+width:100%;
+min-height:100%;
+background:var(--bg);
+color:var(--text);
+font-family:"Noto Sans Thai","Tahoma",sans-serif
+}
+
+body{overflow-x:hidden}
+
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.app{
+min-height:100vh;
+background:
+radial-gradient(circle at 10% 0%,rgba(84,223,255,.10),transparent 30%),
+radial-gradient(circle at 90% 20%,rgba(59,130,246,.10),transparent 30%),
+linear-gradient(180deg,#02060b,#06131e,#02060b)
+}
+
+.topbar{
+position:sticky;
+top:0;
+z-index:100;
+height:62px;
+padding:0 16px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:rgba(2,7,13,.94);
+border-bottom:1px solid rgba(84,223,255,.2);
+backdrop-filter:blur(12px)
+}
+
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+width:39px;height:39px;border-radius:11px;
+display:grid;place-items:center;
+background:#0b2636;
+border:1px solid rgba(84,223,255,.4)
+}
+.brand-title{font-size:14px;font-weight:950;letter-spacing:.7px}
+.brand-sub{font-size:10px;color:var(--muted)}
+
+.status{
+font-size:10px;color:var(--muted);
+display:flex;align-items:center;gap:7px
+}
+.status-dot{
+width:8px;height:8px;border-radius:50%;
+background:var(--green);
+box-shadow:0 0 12px var(--green)
+}
+
+.screen{
+display:none;
+max-width:1250px;
+margin:auto;
+padding:22px 16px 55px
+}
+.screen.active{display:block}
+
+.card,.panel{
+background:linear-gradient(145deg,rgba(12,31,45,.98),rgba(5,14,23,.98));
+border:1px solid rgba(112,185,218,.18);
+border-radius:18px;
+box-shadow:0 15px 45px rgba(0,0,0,.32)
+}
+
+.btn{
+min-height:44px;
+padding:10px 16px;
+border-radius:11px;
+color:var(--text);
+background:#102636;
+border:1px solid rgba(84,223,255,.25);
+font-weight:850;
+transition:.18s
+}
+.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.btn.primary{
+background:linear-gradient(135deg,#0c8fb9,#145da0);
+border-color:#54dfff
+}
+.btn.green{
+background:linear-gradient(135deg,#137d60,#155c55);
+border-color:var(--green)
+}
+.btn.danger{
+background:linear-gradient(135deg,#8d2837,#5d1c27);
+border-color:var(--red)
+}
+.btn.big{min-height:54px;font-size:16px;padding:13px 25px}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px}
+
+.eyebrow{
+color:var(--cyan);
+font-size:10px;
+font-weight:950;
+letter-spacing:1.2px
+}
+
+h1{font-size:clamp(35px,6vw,60px);line-height:1;margin:9px 0}
+h2{font-size:clamp(23px,4vw,34px);margin-bottom:6px}
+h3{font-size:16px}
+
+.note{
+color:var(--muted);
+font-size:12px;
+line-height:1.75
+}
+
+.badge{
+display:inline-flex;
+align-items:center;
+gap:5px;
+padding:5px 9px;
+border-radius:99px;
+font-size:9px;
+font-weight:900;
+background:#102330;
+border:1px solid var(--line);
+color:var(--muted)
+}
+.badge.good{color:var(--green);border-color:rgba(66,232,160,.4)}
+.badge.bad{color:#ff7280;border-color:rgba(255,79,94,.4)}
+.badge.warn{color:var(--yellow);border-color:rgba(255,211,77,.4)}
+
+hr{
+border:0;
+border-top:1px solid rgba(130,180,205,.12);
+margin:17px 0
+}
+
+/* START */
+
+.hero{
+min-height:calc(100vh - 62px);
+display:grid;
+place-items:center;
+padding:30px 15px;
+text-align:center
+}
+.hero-box{width:min(850px,100%)}
+
+.lab-orb{
+width:110px;height:110px;margin:auto;
+display:grid;place-items:center;
+border-radius:30px;
+font-size:50px;
+background:radial-gradient(circle at 30% 25%,#43e7ff,#0a4d6d 42%,#06131e 75%);
+border:1px solid rgba(84,223,255,.65);
+box-shadow:0 0 35px rgba(84,223,255,.18)
+}
+.hero-lead{
+max-width:720px;
+margin:15px auto 24px;
+color:#a7bfcd;
+line-height:1.9;
+font-size:14px
+}
+.hero-stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+max-width:700px;
+margin:20px auto
+}
+.hero-stat{
+padding:15px;
+border-radius:14px;
+background:#0a1d2b;
+border:1px solid rgba(84,223,255,.13)
+}
+.hero-stat strong{display:block;color:var(--cyan);font-size:21px}
+.hero-stat span{color:var(--muted);font-size:10px}
+
+/* COMMAND */
+
+.command-grid{
+display:grid;
+grid-template-columns:1.15fr .85fr;
+gap:15px;
+margin-bottom:18px
+}
+.mission-card,.command-info{padding:20px}
+
+.progress-wrap{margin-top:18px}
+.progress-label{
+display:flex;
+justify-content:space-between;
+font-size:10px;
+color:var(--muted);
+margin-bottom:6px
+}
+.progress{
+height:9px;
+border-radius:99px;
+background:#061019;
+overflow:hidden
+}
+.progress-fill{
+width:0;height:100%;
+background:linear-gradient(90deg,#27d8ff,#3b82f6,#42e8a0);
+transition:.4s
+}
+
+.info-row{
+display:flex;
+justify-content:space-between;
+padding:11px 0;
+border-bottom:1px solid rgba(130,180,205,.1);
+font-size:11px
+}
+.info-row:last-child{border-bottom:0}
+.info-row span{color:var(--muted)}
+
+.lab-grid{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:12px
+}
+.lab-card{
+min-height:225px;
+padding:16px;
+border-radius:18px;
+border:1px solid rgba(105,180,215,.18);
+background:linear-gradient(155deg,#0e293b,#06131e);
+position:relative;
+cursor:pointer;
+overflow:hidden;
+transition:.2s
+}
+.lab-card:hover{
+transform:translateY(-3px);
+border-color:var(--cyan)
+}
+.lab-card.locked{opacity:.4;cursor:not-allowed}
+.lab-card.complete{border-color:rgba(66,232,160,.4)}
+.lab-number{color:var(--cyan);font-size:9px;font-weight:900}
+.lab-icon{font-size:39px;margin:20px 0 9px}
+.lab-card h3{margin-bottom:5px}
+.lab-card p{color:var(--muted);font-size:10px;line-height:1.55}
+
+/* BRIEF */
+
+.brief-layout{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px
+}
+.visual-box{
+min-height:380px;
+border-radius:18px;
+overflow:hidden;
+position:relative;
+background:#041018;
+border:1px solid rgba(84,223,255,.14)
+}
+#briefCanvas{
+width:100%;
+height:100%;
+min-height:380px;
+display:block
+}
+.visual-title{
+position:absolute;
+left:12px;
+top:12px;
+z-index:5;
+padding:6px 9px;
+border-radius:8px;
+background:rgba(0,0,0,.6);
+font-size:9px
+}
+.brief-card{padding:21px}
+
+.objective-list{
+display:grid;
+gap:8px;
+margin:14px 0
+}
+.objective{
+padding:11px;
+border-radius:11px;
+background:#091a27;
+border:1px solid rgba(110,170,200,.12);
+font-size:11px;
+line-height:1.6
+}
+.variable-preview{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-top:10px
+}
+.variable-chip{
+padding:10px;
+border-radius:11px;
+background:#091925
+}
+.variable-chip span{display:block;color:var(--muted);font-size:9px}
+.variable-chip strong{display:block;margin-top:4px;font-size:11px}
+
+/* HYPOTHESIS */
+
+.hypothesis-card{
+max-width:900px;
+margin:auto;
+padding:23px
+}
+.hypothesis-question{
+margin:14px 0;
+padding:15px;
+border-left:4px solid var(--cyan);
+border-radius:12px;
+background:#071821;
+line-height:1.7;
+font-size:12px
+}
+.prediction-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px
+}
+.prediction-option{position:relative}
+.prediction-option input{
+position:absolute;
+opacity:0
+}
+.prediction-label{
+display:block;
+text-align:center;
+padding:12px;
+border-radius:11px;
+background:#071620;
+border:1px solid rgba(110,180,210,.15);
+font-size:11px;
+font-weight:800
+}
+.prediction-option input:checked+.prediction-label{
+border-color:var(--cyan);
+background:#0a2b3b
+}
+textarea{
+width:100%;
+min-height:125px;
+margin-top:10px;
+padding:13px;
+resize:vertical;
+color:var(--text);
+background:#040d15;
+border:1px solid rgba(100,180,210,.25);
+border-radius:13px;
+outline:none;
+line-height:1.7
+}
+
+/* LAB */
+
+.lab-head{
+display:flex;
+justify-content:space-between;
+gap:10px;
+margin-bottom:14px
+}
+.lab-title small{
+display:block;
+color:var(--cyan);
+font-size:9px;
+font-weight:900
+}
+.lab-actions{display:flex;flex-wrap:wrap;gap:7px}
+
+.sim-layout{
+display:grid;
+grid-template-columns:270px minmax(400px,1fr) 270px;
+gap:12px
+}
+
+.panel{padding:15px}
+.panel-title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding-bottom:10px;
+margin-bottom:11px;
+border-bottom:1px solid rgba(120,180,205,.11)
+}
+.panel-title h3{font-size:13px}
+.panel-title span{color:var(--muted);font-size:9px}
+
+.control{margin-bottom:15px}
+.control-head{
+display:flex;
+justify-content:space-between;
+margin-bottom:6px
+}
+.control-head label{font-size:11px;font-weight:850}
+.control-value{color:var(--cyan);font-size:11px;font-weight:900}
+
+input[type=range]{
+width:100%;
+accent-color:#43dfff
+}
+select{
+width:100%;
+height:40px;
+border-radius:9px;
+color:var(--text);
+background:#06111a;
+border:1px solid rgba(100,180,210,.2);
+padding:0 8px
+}
+.control-desc{
+color:#7892a1;
+font-size:9px;
+line-height:1.5;
+margin-top:4px
+}
+
+.simulation-panel{
+min-height:560px;
+padding:0;
+position:relative;
+overflow:hidden
+}
+#simulationCanvas{
+width:100%;
+height:100%;
+min-height:560px;
+display:block
+}
+
+.scene-top{
+position:absolute;
+top:11px;
+left:12px;
+right:12px;
+z-index:10;
+display:flex;
+justify-content:space-between;
+pointer-events:none
+}
+.scene-label{
+padding:6px 9px;
+border-radius:8px;
+background:rgba(0,0,0,.62);
+font-size:9px
+}
+.scene-bottom{
+position:absolute;
+left:12px;
+right:12px;
+bottom:11px;
+z-index:10;
+display:flex;
+justify-content:space-between;
+align-items:end;
+gap:8px;
+pointer-events:none
+}
+.scene-message{
+max-width:72%;
+padding:9px 11px;
+border-radius:10px;
+background:rgba(0,0,0,.7);
+font-size:9px;
+line-height:1.5
+}
+.risk-box{
+min-width:100px;
+padding:9px;
+text-align:center;
+border-radius:10px;
+background:rgba(0,0,0,.72)
+}
+.risk-label{color:var(--muted);font-size:8px}
+.risk-value{margin-top:3px;font-size:15px;font-weight:950}
+
+.low{color:var(--green)}
+.medium{color:var(--yellow)}
+.high{color:var(--orange)}
+.critical{color:var(--red)}
+
+.result-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:7px
+}
+.result-item{
+padding:10px;
+border-radius:10px;
+background:#06131e
+}
+.result-item span{
+display:block;
+color:var(--muted);
+font-size:8px;
+margin-bottom:3px
+}
+.result-item strong{font-size:14px}
+
+.analysis-box{
+margin-top:10px;
+padding:11px;
+border-radius:11px;
+background:#071923;
+border-left:3px solid var(--cyan);
+font-size:10px;
+line-height:1.65
+}
+
+/* GRAPH */
+
+.graph-card{margin-top:13px;padding:16px}
+.graph-wrap{
+height:230px;
+margin-top:10px;
+border-radius:12px;
+background:#040d14;
+overflow:hidden
+}
+#graphCanvas{width:100%;height:100%}
+
+/* COMPARISON */
+
+.compare-card,.record-card,.check-card{
+margin-top:13px;
+padding:17px
+}
+.compare-result{
+margin-top:11px;
+padding:12px;
+border-radius:11px;
+background:#06141e;
+border:1px solid rgba(84,223,255,.14)
+}
+.compare-values{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:7px;
+margin-top:9px
+}
+.compare-value{
+padding:9px;
+border-radius:9px;
+background:#091c29
+}
+.compare-value span{
+display:block;
+color:var(--muted);
+font-size:8px
+}
+.compare-value strong{
+display:block;
+margin-top:3px
+}
+
+/* HYPOTHESIS RESULT */
+
+.hyp-result{
+margin-top:10px;
+padding:15px;
+border-radius:13px
+}
+.hyp-result.correct{
+background:rgba(66,232,160,.08);
+border:1px solid rgba(66,232,160,.35)
+}
+.hyp-result.wrong{
+background:rgba(255,79,94,.08);
+border:1px solid rgba(255,79,94,.35)
+}
+.hyp-result h3{margin-bottom:6px}
+.correct-answer{
+margin-top:10px;
+padding:12px;
+border-radius:10px;
+background:#0a1b25;
+border-left:3px solid var(--yellow);
+font-size:10px;
+line-height:1.7
+}
+
+/* RECORD */
+
+.record-list{display:grid;gap:8px}
+.record-item{
+padding:11px;
+border-radius:10px;
+background:#06131d
+}
+.record-head{
+display:flex;
+justify-content:space-between;
+font-size:10px;
+margin-bottom:7px
+}
+.record-head span{color:var(--muted)}
+.record-body{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:6px
+}
+.record-mini{
+padding:7px;
+border-radius:7px;
+background:#091c29;
+font-size:8px
+}
+.record-mini span{
+display:block;
+color:var(--muted);
+margin-bottom:3px
+}
+.record-hypothesis{
+margin-top:7px;
+padding:8px;
+border-radius:8px;
+background:#0a191c;
+color:#b6ead1;
+font-size:9px
+}
+
+/* COMPLETE */
+
+.complete-card{
+max-width:900px;
+margin:auto;
+padding:27px
+}
+.complete-icon{
+width:78px;
+height:78px;
+margin:auto;
+display:grid;
+place-items:center;
+border-radius:24px;
+background:#08271e;
+border:1px solid rgba(66,232,160,.4);
+font-size:38px
+}
+.complete-card h2,
+.complete-card .eyebrow,
+.complete-score{text-align:center}
+.complete-score{
+color:var(--cyan);
+font-size:50px;
+font-weight:950;
+margin:8px 0
+}
+.summary-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin:18px 0
+}
+.summary-box{
+padding:14px;
+border-radius:12px;
+background:#071721
+}
+.summary-box h3{font-size:11px;margin-bottom:7px}
+.summary-box p{
+color:var(--muted);
+font-size:10px;
+line-height:1.7
+}
+.summary-full{grid-column:1/-1}
+
+/* QUIZ */
+
+.quiz-wrap{max-width:900px;margin:auto}
+.quiz-card{padding:17px;margin-bottom:10px}
+.quiz-number{color:var(--cyan);font-size:9px;font-weight:950}
+.quiz-question{
+font-size:14px;
+font-weight:850;
+line-height:1.65;
+margin:6px 0 11px
+}
+.option{
+display:flex;
+gap:9px;
+align-items:flex-start;
+padding:11px;
+margin-top:6px;
+border-radius:10px;
+background:#071620;
+border:1px solid rgba(110,180,210,.12);
+cursor:pointer;
+font-size:10px;
+line-height:1.6
+}
+.option input{margin-top:3px;accent-color:#48ddff}
+.option.selected-wrong{
+border-color:var(--red);
+background:rgba(255,79,94,.08)
+}
+.option.correct-answer{
+border-color:var(--green);
+background:rgba(66,232,160,.08)
+}
+.quiz-feedback{
+display:none;
+margin-top:10px;
+padding:11px;
+border-radius:10px;
+font-size:10px;
+line-height:1.65
+}
+.quiz-feedback.show{display:block}
+.quiz-feedback.correct{
+background:rgba(66,232,160,.08);
+border:1px solid rgba(66,232,160,.3)
+}
+.quiz-feedback.wrong{
+background:rgba(255,79,94,.08);
+border:1px solid rgba(255,79,94,.3)
+}
+.final-result{
+margin-top:17px;
+padding:25px;
+text-align:center
+}
+.final-score{
+color:var(--cyan);
+font-size:58px;
+font-weight:950;
+margin:5px 0
+}
+.certificate{
+margin-top:16px;
+padding:17px;
+border-radius:15px;
+background:#211b08;
+border:1px solid rgba(255,211,77,.4)
+}
+.certificate strong{
+display:block;
+color:var(--yellow);
+font-size:18px;
+margin-bottom:4px
+}
+
+/* MOBILE */
+
+@media(max-width:1050px){
+.lab-grid{grid-template-columns:repeat(3,1fr)}
+.command-grid{grid-template-columns:1fr}
+.sim-layout{grid-template-columns:1fr}
+.simulation-panel{order:-1;min-height:510px}
+#simulationCanvas{min-height:510px}
+}
+
+@media(max-width:700px){
+.topbar{height:57px}
+.screen{padding:17px 10px 45px}
+.status{display:none}
+.hero{min-height:calc(100vh - 57px)}
+.hero-stats{grid-template-columns:1fr}
+.lab-grid{grid-template-columns:1fr 1fr}
+.brief-layout{grid-template-columns:1fr}
+.visual-box,#briefCanvas{min-height:280px}
+.prediction-grid{grid-template-columns:1fr}
+.simulation-panel,#simulationCanvas{min-height:420px}
+.compare-values{grid-template-columns:1fr}
+.record-body{grid-template-columns:1fr 1fr}
+.summary-grid{grid-template-columns:1fr}
+.summary-full{grid-column:auto}
+}
+
+@media(max-width:430px){
+.lab-grid{grid-template-columns:1fr}
+.lab-card{min-height:170px}
+.simulation-panel,#simulationCanvas{min-height:370px}
+.result-grid{grid-template-columns:1fr}
+.record-body{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="topbar">
+<div class="brand">
+<div class="brand-icon">⚠️</div>
+<div>
+<div class="brand-title">DISASTER LAB</div>
+<div class="brand-sub">ภารกิจนักวิเคราะห์ภัยพิบัติ</div>
+</div>
+</div>
+
+<div class="status">
+<span class="status-dot"></span>
+ระบบจำลองพร้อมใช้งาน
+</div>
+</header>
+
+
+<!-- START -->
+
+<section id="startScreen" class="screen active">
+
+<div class="hero">
+<div class="hero-box">
+
+<div class="lab-orb">🌍</div>
+
+<div class="eyebrow">SCIENCE SIMULATION</div>
+
+<h1>DISASTER LAB</h1>
+
+<p class="hero-lead">
+ห้องทดลองจำลองภัยพิบัติ
+ให้นักเรียนรับบทเป็น
+<strong>“นักวิเคราะห์ภัยพิบัติ”</strong>
+ตั้งสมมติฐาน ทดลอง สังเกตหลักฐาน
+ตรวจสอบสมมติฐาน และทำแบบทดสอบหลังเรียน
+</p>
+
+<div class="hero-stats">
+<div class="hero-stat">
+<strong>05</strong>
+<span>ห้องทดลอง</span>
+</div>
+
+<div class="hero-stat">
+<strong>ทดลอง</strong>
+<span>ปรับตัวแปรและสังเกตผล</span>
+</div>
+
+<div class="hero-stat">
+<strong>10</strong>
+<span>ข้อแบบทดสอบหลังเรียน</span>
+</div>
+</div>
+
+<button class="btn primary big" onclick="startGame()">
+🚨 เริ่มเกมที่นี่
+</button>
+
+</div>
+</div>
+
+</section>
+
+
+<!-- COMMAND -->
+
+<section id="commandScreen" class="screen">
+
+<div style="margin-bottom:18px">
+<div class="eyebrow">COMMAND CENTER</div>
+<h2>ศูนย์บัญชาการภัยพิบัติ</h2>
+<p class="note">ผ่านแต่ละ LAB เพื่อปลดล็อกภารกิจถัดไป</p>
+</div>
+
+<div class="command-grid">
+
+<div class="card mission-card">
+
+<div class="badge good">● ภารกิจหลัก</div>
+
+<h2 style="margin-top:8px">
+ภารกิจนักวิเคราะห์ภัยพิบัติ
+</h2>
+
+<p class="note">
+ศึกษาน้ำท่วม การกัดเซาะชายฝั่ง ดินถล่ม
+แผ่นดินไหว และสึนามิ
+ผ่านการตั้งสมมติฐานและการทดลอง
+</p>
+
+<div class="progress-wrap">
+
+<div class="progress-label">
+<span>ความก้าวหน้าภารกิจ</span>
+<strong id="missionProgressText">0 / 5 LAB</strong>
+</div>
+
+<div class="progress">
+<div id="missionProgress" class="progress-fill"></div>
+</div>
+
+</div>
+
+</div>
+
+<div class="card command-info">
+
+<div class="info-row">
+<span>สถานะนักวิเคราะห์</span>
+<strong id="analystStatus">กำลังเริ่มต้น</strong>
+</div>
+
+<div class="info-row">
+<span>LAB ที่ผ่านแล้ว</span>
+<strong id="passedCount">0</strong>
+</div>
+
+<div class="info-row">
+<span>การทดลอง</span>
+<strong id="experimentCount">0</strong>
+</div>
+
+<div class="info-row">
+<span>คะแนนหลังเรียน</span>
+<strong id="summaryScoreDisplay">ยังไม่ทำ</strong>
+</div>
+
+</div>
+</div>
+
+<div id="labGrid" class="lab-grid"></div>
+
+</section>
+
+
+<!-- BRIEF -->
+
+<section id="briefScreen" class="screen">
+
+<div style="margin-bottom:15px">
+<div id="briefLabNo" class="eyebrow">LAB 01</div>
+<h2 id="briefTitle">น้ำท่วมฉับพลัน</h2>
+<p id="briefDescription" class="note"></p>
+</div>
+
+<div class="brief-layout">
+
+<div class="visual-box">
+<div class="visual-title">ภาพสถานการณ์</div>
+<canvas id="briefCanvas"></canvas>
+</div>
+
+<div class="card brief-card">
+
+<div id="briefHazardBadge" class="badge">🌊 น้ำท่วม</div>
+
+<h2 id="briefName" style="margin-top:9px"></h2>
+
+<p id="briefContext" class="note"></p>
+
+<div id="briefObjectives" class="objective-list"></div>
+
+<h3>ตัวแปรที่ใช้ทดลอง</h3>
+
+<div id="briefVariables" class="variable-preview"></div>
+
+<div class="btn-row" style="margin-top:18px">
+
+<button class="btn" onclick="showScreen('commandScreen')">
+← กลับ
+</button>
+
+<button class="btn primary" onclick="goHypothesis()">
+ตั้งสมมติฐาน →
+</button>
+
+</div>
+
+</div>
+</div>
+
+</section>
+
+
+<!-- HYPOTHESIS -->
+
+<section id="hypothesisScreen" class="screen">
+
+<div style="margin-bottom:15px">
+
+<div class="eyebrow">ENGAGEMENT</div>
+
+<h2>ตั้งสมมติฐานก่อนทดลอง</h2>
+
+<p class="note">
+คาดการณ์ก่อนทดลอง แล้วนำผลการทดลองมาตรวจสอบ
+</p>
+
+</div>
+
+<div class="card hypothesis-card">
+
+<div id="hypLabBadge" class="badge">LAB 01</div>
+
+<div class="hypothesis-question">
+
+<strong>สถานการณ์ปัญหา</strong>
+
+<div id="hypQuestion" style="margin-top:5px"></div>
+
+</div>
+
+<div style="font-size:11px;font-weight:900;margin-bottom:7px">
+ถ้าปัจจัยสำคัญเพิ่มขึ้น ผลกระทบจะ...
+</div>
+
+<div class="prediction-grid">
+
+<label class="prediction-option">
+<input type="radio" name="prediction" value="increase">
+<span class="prediction-label">📈 เพิ่มขึ้น</span>
+</label>
+
+<label class="prediction-option">
+<input type="radio" name="prediction" value="decrease">
+<span class="prediction-label">📉 ลดลง</span>
+</label>
+
+<label class="prediction-option">
+<input type="radio" name="prediction" value="same">
+<span class="prediction-label">➖ ไม่เปลี่ยนแปลง</span>
+</label>
+
+</div>
+
+<label style="display:block;font-size:11px;font-weight:900;margin-top:17px">
+สมมติฐานของฉัน
+</label>
+
+<textarea id="hypothesisInput"
+placeholder="ถ้าปัจจัยสำคัญเพิ่มขึ้น ผลกระทบจะเพิ่มขึ้น/ลดลง เพราะ..."></textarea>
+
+<div class="btn-row" style="margin-top:14px">
+
+<button class="btn" onclick="showScreen('briefScreen')">
+← ย้อนกลับ
+</button>
+
+<button class="btn primary" onclick="saveHypothesisAndEnterLab()">
+บันทึกและเข้าห้องทดลอง →
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- LAB -->
+
+<section id="labScreen" class="screen">
+
+<div class="lab-head">
+
+<div class="lab-title">
+<small id="simLabNo">LAB 01</small>
+<h2 id="simTitle">น้ำท่วมฉับพลัน</h2>
+</div>
+
+<div class="lab-actions">
+
+<button class="btn" onclick="showScreen('commandScreen')">
+☰ ด่านทั้งหมด
+</button>
+
+<button class="btn danger" onclick="resetExperiment()">
+↻ รีเซ็ต
+</button>
+
+</div>
+</div>
+
+
+<div class="sim-layout">
+
+<div class="panel">
+
+<div class="panel-title">
+<h3>⚙️ ตัวแปรการทดลอง</h3>
+<span>ปรับค่า</span>
+</div>
+
+<div id="controlsContainer"></div>
+
+<hr>
+
+<p class="note">
+ปรับตัวแปรแล้วกด
+<strong style="color:var(--cyan)">เริ่มจำลอง</strong>
+เพื่อดูการเปลี่ยนแปลงแบบเคลื่อนไหว
+</p>
+
+<button class="btn primary"
+style="width:100%;margin-top:12px"
+onclick="runSimulation()">
+▶ เริ่มจำลอง
+</button>
+
+</div>
+
+
+<div class="panel simulation-panel">
+
+<div class="scene-top">
+<div class="scene-label">SIMULATION VIEW</div>
+<div class="scene-label" id="sceneTime">เวลา 0.0 s</div>
+</div>
+
+<canvas id="simulationCanvas"></canvas>
+
+<div class="scene-bottom">
+
+<div id="sceneMessage" class="scene-message">
+ตั้งค่าตัวแปรแล้วเริ่มการจำลอง
+</div>
+
+<div class="risk-box">
+<div class="risk-label">ระดับความเสี่ยง</div>
+<div id="riskValue" class="risk-value low">ต่ำ</div>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<div class="panel-title">
+<h3>📊 ผลการทดลอง</h3>
+<span>คำนวณ</span>
+</div>
+
+<div class="result-grid">
+
+<div class="result-item">
+<span>ดัชนีความรุนแรง</span>
+<strong id="resultSeverity">0</strong>
+</div>
+
+<div class="result-item">
+<span>ผลกระทบ</span>
+<strong id="resultImpact">ต่ำ</strong>
+</div>
+
+<div class="result-item">
+<span>พื้นที่เสี่ยง</span>
+<strong id="resultArea">0%</strong>
+</div>
+
+<div class="result-item">
+<span>การแจ้งเตือน</span>
+<strong id="resultWarning">ดี</strong>
+</div>
+
+</div>
+
+<div id="analysisText" class="analysis-box">
+ระบบจะแสดงผลหลังการจำลอง
+</div>
+
+<button class="btn green"
+style="width:100%;margin-top:10px"
+onclick="saveExperiment()">
+💾 บันทึกการทดลอง
+</button>
+
+</div>
+
+</div>
+
+
+<div class="card graph-card">
+
+<div class="panel-title">
+<h3>📈 กราฟผลกระทบตามเวลา</h3>
+<span>0–10 วินาที</span>
+</div>
+
+<div class="graph-wrap">
+<canvas id="graphCanvas"></canvas>
+</div>
+
+</div>
+
+
+<div class="card compare-card">
+
+<div class="panel-title">
+<h3>🔬 ทดลองเปรียบเทียบ</h3>
+<span>เปลี่ยนตัวแปรทีละตัว</span>
+</div>
+
+<p class="note">
+ตั้งค่าฐาน แล้วเปลี่ยนตัวแปรหนึ่งตัว
+เพื่อดูว่าผลกระทบเปลี่ยนอย่างไร
+</p>
+
+<div class="btn-row" style="margin-top:10px">
+
+<button class="btn" onclick="setBaseline()">
+📌 ตั้งค่าปัจจุบันเป็นค่าฐาน
+</button>
+
+<button class="btn" onclick="compareWithBaseline()">
+🔎 เปรียบเทียบ
+</button>
+
+</div>
+
+<div id="compareResult" class="compare-result">
+ยังไม่มีการเปรียบเทียบ
+</div>
+
+</div>
+
+
+<div class="card check-card">
+
+<div class="panel-title">
+<h3>🧠 ตรวจสอบสมมติฐาน</h3>
+<span>EVALUATION</span>
+</div>
+
+<div id="hypothesisCheck" class="note">
+เริ่มการจำลองก่อนตรวจสอบสมมติฐาน
+</div>
+
+</div>
+
+
+<div id="recordSection" class="card record-card hidden">
+
+<div class="panel-title">
+<h3>📚 บันทึกการทดลอง</h3>
+<span id="recordCount">0 ครั้ง</span>
+</div>
+
+<div id="recordList" class="record-list"></div>
+
+</div>
+
+
+<div class="btn-row" style="margin-top:16px">
+
+<button class="btn" onclick="showScreen('hypothesisScreen')">
+← แก้สมมติฐาน
+</button>
+
+<button class="btn primary" onclick="finishLab()">
+สรุปผล LAB →
+</button>
+
+</div>
+
+</section>
+
+
+<!-- COMPLETE -->
+
+<section id="completeScreen" class="screen">
+
+<div class="card complete-card">
+
+<div class="complete-icon">✓</div>
+
+<div class="eyebrow" style="margin-top:14px">
+LAB COMPLETE
+</div>
+
+<h2 id="completeTitle">จบการทดลอง</h2>
+
+<div id="completeScore" class="complete-score">0</div>
+
+<p class="note" style="text-align:center">
+คะแนนการวิเคราะห์การทดลอง
+</p>
+
+<div class="summary-grid">
+
+<div class="summary-box">
+<h3>🧠 สมมติฐานของฉัน</h3>
+<p id="completeHypothesis">-</p>
+</div>
+
+<div class="summary-box">
+<h3>📊 ผลที่สังเกตได้</h3>
+<p id="completeObservation">-</p>
+</div>
+
+<div class="summary-box summary-full">
+<h3>🔍 ผลการตรวจสอบสมมติฐาน</h3>
+<p id="completeCheck">-</p>
+</div>
+
+<div class="summary-box summary-full">
+<h3>📚 เฉลยและหลักการทางวิทยาศาสตร์</h3>
+<p id="completeCorrect">-</p>
+</div>
+
+</div>
+
+<div id="completeExplanation" class="analysis-box"></div>
+
+<div class="btn-row" style="justify-content:center;margin-top:18px">
+
+<button class="btn" onclick="showScreen('labScreen')">
+← กลับไปดูผล
+</button>
+
+<button id="nextLabButton" class="btn primary" onclick="goNextLab()">
+ไป LAB ถัดไป →
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- QUIZ -->
+
+<section id="quizScreen" class="screen">
+
+<div style="margin-bottom:17px">
+
+<div class="eyebrow">EVALUATION</div>
+
+<h2>แบบทดสอบหลังเรียน</h2>
+
+<p class="note">
+ตอบครบ 10 ข้อแล้วกดตรวจคำตอบ
+ระบบจะบอกทันทีว่าข้อใดถูก ข้อใดผิด
+พร้อมเฉลยและเหตุผล
+</p>
+
+</div>
+
+<div class="quiz-wrap">
+
+<div id="quizContainer"></div>
+
+<div class="btn-row" style="justify-content:center;margin-top:15px">
+
+<button class="btn primary big" onclick="checkQuiz()">
+🔎 ตรวจคำตอบ
+</button>
+
+</div>
+
+<div id="quizResult" class="card final-result hidden"></div>
+
+</div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+DATA
+========================================================= */
+
+const LABS=[
+
+{
+id:1,
+no:"LAB 01",
+icon:"🌊",
+name:"น้ำท่วมฉับพลัน",
+short:"น้ำท่วม",
+description:"ศึกษาผลของฝน ชนิดดิน ความลาดชัน และพืชปกคลุมต่อการสะสมของน้ำ",
+context:"ฝนตกหนักทำให้น้ำเข้าสู่พื้นที่มากขึ้น หากระบายไม่ทัน ระดับน้ำจะเพิ่มขึ้นและพื้นที่เสี่ยงจะขยายตัว",
+question:"ถ้าปริมาณน้ำฝนเพิ่มขึ้น โดยปัจจัยอื่นคงที่ ระดับน้ำและความเสี่ยงน้ำท่วมจะเปลี่ยนอย่างไร",
+correctDirection:"increase",
+correctHypothesis:"เมื่อปริมาณน้ำฝนเพิ่มขึ้น น้ำจะเข้าสู่พื้นที่มากขึ้น หากระบายไม่ทัน น้ำจะสะสมมากขึ้น ทำให้ระดับน้ำและความเสี่ยงน้ำท่วมเพิ่มขึ้น",
+objectives:[
+"อธิบายความสัมพันธ์ระหว่างฝนกับการสะสมของน้ำ",
+"สังเกตผลของพืชปกคลุมและชนิดดิน",
+"ใช้หลักฐานจากการทดลองตรวจสอบสมมติฐาน"
+],
+variables:[
+{key:"rain",label:"ปริมาณน้ำฝน",unit:" มม.",min:0,max:150,step:1,value:70,desc:"ฝนมาก → น้ำเข้าสู่พื้นที่มากขึ้น"},
+{key:"soil",label:"ชนิดดิน",type:"select",value:"loam",options:[["sand","ดินทราย"],["loam","ดินร่วน"],["clay","ดินเหนียว"]],desc:"ดินต่างชนิดมีการซึมน้ำต่างกัน"},
+{key:"slope",label:"ความลาดชัน",unit:"%",min:0,max:100,step:1,value:35,desc:"ลาดชันมาก → น้ำไหลเร็ว"},
+{key:"vegetation",label:"พืชปกคลุม",unit:"%",min:0,max:100,step:1,value:45,desc:"พืชช่วยชะลอการไหลและช่วยให้ดินยึดเกาะ"}
+]
+},
+
+{
+id:2,
+no:"LAB 02",
+icon:"🏖️",
+name:"การกัดเซาะชายฝั่ง",
+short:"กัดเซาะชายฝั่ง",
+description:"ศึกษาผลของคลื่น ลม ชนิดชายฝั่ง และพืชชายฝั่งต่อการสูญเสียตะกอน",
+context:"คลื่นส่งพลังงานเข้าสู่ชายฝั่งและพัดพาตะกอนออก หากตะกอนสูญเสียมากกว่าการสะสม ชายฝั่งจะถอยร่น",
+question:"ถ้าความแรงของคลื่นเพิ่มขึ้น โดยปัจจัยอื่นคงที่ การกัดเซาะชายฝั่งจะเปลี่ยนอย่างไร",
+correctDirection:"increase",
+correctHypothesis:"เมื่อความแรงของคลื่นเพิ่มขึ้น พลังงานที่กระทบชายฝั่งเพิ่มขึ้น ทำให้ตะกอนถูกพัดพามากขึ้นและการกัดเซาะมีแนวโน้มเพิ่มขึ้น",
+objectives:[
+"อธิบายการกัดเซาะชายฝั่ง",
+"สังเกตการสูญเสียตะกอน",
+"เปรียบเทียบแนวชายฝั่งก่อนและหลังการทดลอง"
+],
+variables:[
+{key:"wave",label:"ความแรงคลื่น",unit:" ระดับ",min:0,max:100,step:1,value:55,desc:"คลื่นแรง → พลังงานกระทบฝั่งมาก"},
+{key:"wind",label:"ความแรงลม",unit:" กม./ชม.",min:0,max:100,step:1,value:45,desc:"ลมแรงสามารถเพิ่มพลังงานคลื่น"},
+{key:"coast",label:"ชนิดชายฝั่ง",type:"select",value:"sand",options:[["sand","หาดทราย"],["mud","ดินโคลน"],["rock","ชายฝั่งหิน"]],desc:"วัสดุต่างชนิดต้านการกัดเซาะต่างกัน"},
+{key:"coastVeg",label:"พืชชายฝั่ง",unit:"%",min:0,max:100,step:1,value:30,desc:"รากพืชช่วยยึดตะกอน"}
+]
+},
+
+{
+id:3,
+no:"LAB 03",
+icon:"⛰️",
+name:"ดินถล่ม",
+short:"ดินถล่ม",
+description:"ศึกษาผลของฝน ความลาดชัน ความชื้น และพืชปกคลุมต่อเสถียรภาพของลาดเขา",
+context:"ฝนทำให้น้ำซึมเข้าสู่ดิน เมื่อดินอิ่มน้ำ น้ำหนักเพิ่มและแรงยึดเหนี่ยวลดลง หากแรงต้านไม่พอ มวลดินสามารถเคลื่อนตัวลงลาดเขา",
+question:"ถ้าปริมาณฝนเพิ่มขึ้น โดยปัจจัยอื่นคงที่ ความเสี่ยงดินถล่มจะเปลี่ยนอย่างไร",
+correctDirection:"increase",
+correctHypothesis:"เมื่อฝนเพิ่มขึ้น น้ำจะซึมเข้าสู่ดินมากขึ้น ทำให้ความชื้นและน้ำหนักของดินเพิ่มขึ้น จึงมีแนวโน้มทำให้ความเสี่ยงดินถล่มเพิ่มขึ้น",
+objectives:[
+"อธิบายปัจจัยที่ทำให้ลาดเขาไม่เสถียร",
+"สังเกตการเคลื่อนที่ของมวลดิน",
+"วิเคราะห์ผลของฝนและความลาดชัน"
+],
+variables:[
+{key:"landRain",label:"ปริมาณฝน",unit:" มม.",min:0,max:150,step:1,value:75,desc:"ฝนเพิ่ม → น้ำในดินเพิ่ม"},
+{key:"landSlope",label:"ความลาดชัน",unit:"°",min:0,max:60,step:1,value:30,desc:"ลาดชันมาก → มวลดินเคลื่อนตัวง่าย"},
+{key:"moisture",label:"ความชื้นเดิม",unit:"%",min:0,max:100,step:1,value:40,desc:"ดินชื้นอยู่แล้วรับน้ำเพิ่มได้น้อย"},
+{key:"landVeg",label:"พืชปกคลุม",unit:"%",min:0,max:100,step:1,value:45,desc:"รากพืชช่วยยึดเกาะดิน"}
+]
+},
+
+{
+id:4,
+no:"LAB 04",
+icon:"🏚️",
+name:"แผ่นดินไหว",
+short:"แผ่นดินไหว",
+description:"ศึกษาผลของแรงสั่น อาคาร ระยะทาง และสภาพพื้นดินต่อความเสียหาย",
+context:"แรงสั่นสะเทือนส่งผ่านพื้นดินไปยังอาคาร ความรุนแรง ระยะทาง สภาพพื้นดิน และโครงสร้างอาคารมีผลต่อความเสียหาย",
+question:"ถ้าความรุนแรงของการสั่นเพิ่มขึ้น โดยปัจจัยอื่นคงที่ ความเสียหายของอาคารจะเปลี่ยนอย่างไร",
+correctDirection:"increase",
+correctHypothesis:"เมื่อความรุนแรงของการสั่นเพิ่มขึ้น อาคารได้รับแรงมากขึ้น จึงมีแนวโน้มเกิดความเสียหายเพิ่มขึ้น",
+objectives:[
+"สังเกตแรงสั่นสะเทือน",
+"เห็นการเกิดรอยร้าว",
+"วิเคราะห์ผลของโครงสร้างอาคารและพื้นดิน"
+],
+variables:[
+{key:"magnitude",label:"ความรุนแรงการสั่น",unit:" ระดับ",min:0,max:100,step:1,value:55,desc:"แรงสั่นมาก → แรงที่อาคารได้รับมาก"},
+{key:"building",label:"ความแข็งแรงอาคาร",type:"select",value:"medium",options:[["weak","อาคารอ่อนแอ"],["medium","อาคารทั่วไป"],["strong","อาคารแข็งแรง"]],desc:"อาคารแข็งแรงช่วยลดความเสียหาย"},
+{key:"distance",label:"ระยะจากจุดกำเนิด",unit:" กม.",min:1,max:100,step:1,value:30,desc:"ไกลจากจุดกำเนิด → แรงสั่นลดลง"},
+{key:"ground",label:"สภาพพื้นดิน",type:"select",value:"soft",options:[["soft","ดินอ่อน"],["normal","ดินทั่วไป"],["rock","หินแข็ง"]],desc:"ดินอ่อนสามารถขยายการสั่นได้มากกว่า"}
+]
+},
+
+{
+id:5,
+no:"LAB 05",
+icon:"🌊",
+name:"สึนามิ",
+short:"สึนามิ",
+description:"ศึกษาผลของความสูงคลื่น ระยะจากชายฝั่ง ลักษณะชายฝั่ง และแนวป้องกัน",
+context:"สึนามิเป็นคลื่นทะเลขนาดใหญ่ที่สามารถทำให้น้ำทะเลรุกเข้าสู่พื้นที่ชายฝั่งและสร้างผลกระทบต่อชุมชน",
+question:"ถ้าความสูงของคลื่นเพิ่มขึ้น โดยปัจจัยอื่นคงที่ พื้นที่ที่ได้รับผลกระทบจะเปลี่ยนอย่างไร",
+correctDirection:"increase",
+correctHypothesis:"เมื่อความสูงของคลื่นเพิ่มขึ้น น้ำทะเลสามารถรุกเข้าสู่พื้นที่ชายฝั่งได้มากขึ้น ทำให้พื้นที่ได้รับผลกระทบมีแนวโน้มเพิ่มขึ้น",
+objectives:[
+"สังเกตการเคลื่อนที่ของคลื่น",
+"เห็นการรุกของน้ำเข้าสู่ชายฝั่ง",
+"วิเคราะห์ผลของความสูงคลื่นและแนวป้องกัน"
+],
+variables:[
+{key:"tsunamiHeight",label:"ความสูงคลื่น",unit:" ม.",min:0,max:20,step:.1,value:6,desc:"คลื่นสูง → น้ำรุกเข้าฝั่งได้มากขึ้น"},
+{key:"shoreDistance",label:"ระยะจากชายฝั่ง",unit:" ม.",min:0,max:1000,step:10,value:350,desc:"พื้นที่ใกล้ชายฝั่งได้รับผลกระทบมากกว่า"},
+{key:"tsunamiCoast",label:"ลักษณะชายฝั่ง",type:"select",value:"open",options:[["open","ชายฝั่งเปิด"],["bay","อ่าว"],["barrier","มีแนวป้องกัน"]],desc:"รูปร่างชายฝั่งมีผลต่อการกระจายของน้ำ"},
+{key:"barrier",label:"สิ่งกีดขวาง",unit:"%",min:0,max:100,step:1,value:20,desc:"แนวป้องกันช่วยลดการรุกของน้ำ"}
+]
+}
+];
+
+
+const QUIZ=[
+{
+q:"ถ้าปริมาณน้ำฝนเพิ่มขึ้น โดยปัจจัยอื่นคงที่ ความเสี่ยงน้ำท่วมมีแนวโน้มอย่างไร",
+options:["เพิ่มขึ้น","ลดลง","ไม่เปลี่ยนแปลง","หายไป"],
+answer:0,
+explain:"เมื่อฝนเพิ่มขึ้น น้ำเข้าสู่พื้นที่มากขึ้น หากระบายไม่ทัน น้ำจะสะสมและเพิ่มความเสี่ยงน้ำท่วม"
+},
+{
+q:"พืชชายฝั่งช่วยลดการกัดเซาะได้อย่างไร",
+options:["รากช่วยยึดตะกอน","ทำให้คลื่นหยุดทั้งหมด","ทำให้ทะเลไม่มีลม","เพิ่มความแรงของคลื่น"],
+answer:0,
+explain:"รากพืชช่วยยึดตะกอน ทำให้วัสดุชายฝั่งถูกพัดพาออกได้ยากขึ้น"
+},
+{
+q:"ข้อใดมีแนวโน้มเพิ่มความเสี่ยงดินถล่ม",
+options:["ฝนตกต่อเนื่องและลาดชันสูง","พืชปกคลุมมากขึ้น","พื้นที่ราบและแห้ง","ความชื้นในดินลดลง"],
+answer:0,
+explain:"ฝนเพิ่มน้ำในดิน และความลาดชันสูงทำให้มวลดินมีโอกาสเคลื่อนตัวลงตามลาดเขามากขึ้น"
+},
+{
+q:"ถ้าความรุนแรงของแผ่นดินไหวเพิ่มขึ้น โดยปัจจัยอื่นคงที่ ความเสียหายของอาคารมีแนวโน้มอย่างไร",
+options:["เพิ่มขึ้น","ลดลง","ไม่เปลี่ยนแปลง","เป็นศูนย์"],
+answer:0,
+explain:"แรงสั่นที่รุนแรงขึ้นทำให้อาคารได้รับแรงมากขึ้น จึงมีแนวโน้มเกิดความเสียหายมากขึ้น"
+},
+{
+q:"พื้นดินชนิดใดสามารถขยายการสั่นสะเทือนได้มากกว่า",
+options:["ดินอ่อน","หินแข็ง","อากาศ","น้ำทะเล"],
+answer:0,
+explain:"ดินอ่อนสามารถขยายการสั่นสะเทือนของพื้นดินได้มากกว่าหินแข็งในหลายสภาพพื้นที่"
+},
+{
+q:"ผลกระทบสำคัญของสึนามิคือข้อใด",
+options:["น้ำทะเลรุกเข้าสู่พื้นที่ชายฝั่ง","น้ำทะเลกลายเป็นน้ำจืดทันที","ไม่มีผลต่อชุมชน","คลื่นหยุดก่อนถึงฝั่งทุกครั้ง"],
+answer:0,
+explain:"สึนามิสามารถทำให้น้ำทะเลเคลื่อนเข้าสู่พื้นที่ชายฝั่งและสร้างผลกระทบต่อชุมชน"
+},
+{
+q:"ถ้าความสูงของคลื่นสึนามิเพิ่มขึ้น โดยปัจจัยอื่นคงที่ พื้นที่ได้รับผลกระทบมีแนวโน้มอย่างไร",
+options:["เพิ่มขึ้น","ลดลง","ไม่เปลี่ยนแปลง","หายไป"],
+answer:0,
+explain:"คลื่นที่สูงขึ้นสามารถรุกเข้าสู่พื้นที่ชายฝั่งได้มากขึ้น ทำให้พื้นที่ได้รับผลกระทบมีแนวโน้มเพิ่มขึ้น"
+},
+{
+q:"สมมติฐานทางวิทยาศาสตร์ควรมีลักษณะอย่างไร",
+options:["เป็นการคาดการณ์ที่สามารถตรวจสอบได้","เป็นคำตอบที่ห้ามเปลี่ยน","ไม่จำเป็นต้องมีเหตุผล","ไม่ต้องนำไปทดลอง"],
+answer:0,
+explain:"สมมติฐานคือการคาดการณ์ความสัมพันธ์ที่สามารถนำไปทดสอบด้วยการทดลองและหลักฐาน"
+},
+{
+q:"ถ้าต้องการศึกษาผลของตัวแปรหนึ่ง ควรทำอย่างไรกับตัวแปรอื่น",
+options:["ควบคุมให้เหมาะสม","เปลี่ยนทุกตัวพร้อมกัน","ไม่ต้องบันทึก","ไม่ต้องกำหนดตัวแปร"],
+answer:0,
+explain:"การควบคุมตัวแปรอื่นช่วยให้วิเคราะห์ได้ว่าการเปลี่ยนแปลงของผลเกิดจากตัวแปรที่ต้องการศึกษา"
+},
+{
+q:"เหตุใดจึงควรบันทึกค่าตัวแปรและผลการทดลอง",
+options:["เพื่อเปรียบเทียบและวิเคราะห์ข้อมูล","เพื่อทำให้หน้าจอสวย","เพื่อเพิ่มจำนวนด่าน","เพื่อไม่ต้องทดลอง"],
+answer:0,
+explain:"ข้อมูลที่บันทึกช่วยให้เปรียบเทียบผล วิเคราะห์แนวโน้ม และตรวจสอบสมมติฐานได้"
+}
+];
+
+
+/* =========================================================
+STATE
+========================================================= */
+
+let currentLab=1;
+
+let state={
+unlocked:1,
+completed:{},
+hypotheses:{},
+experiments:[],
+results:{},
+baselines:{},
+quizScore:null
+};
+
+let animationId=null;
+let simStart=0;
+let graphData=[];
+let lastResult=null;
+
+const canvas=document.getElementById("simulationCanvas");
+const ctx=canvas.getContext("2d");
+
+const briefCanvas=document.getElementById("briefCanvas");
+const bctx=briefCanvas.getContext("2d");
+
+const graphCanvas=document.getElementById("graphCanvas");
+const gctx=graphCanvas.getContext("2d");
+
+
+/* =========================================================
+SCREEN
+========================================================= */
+
+function showScreen(id){
+
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+
+document.getElementById(id)?.classList.add("active");
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+updateCommand();
+
+setTimeout(resizeCanvases,80);
+
+}
+
+function startGame(){
+
+resetWholeGame();
+showScreen("commandScreen");
+
+}
+
+function resetWholeGame(){
+
+cancelAnimationFrame(animationId);
+
+currentLab=1;
+
+state={
+unlocked:1,
+completed:{},
+hypotheses:{},
+experiments:[],
+results:{},
+baselines:{},
+quizScore:null
+};
+
+graphData=[];
+lastResult=null;
+
+buildQuiz();
+
+}
+
+
+/* =========================================================
+COMMAND
+========================================================= */
+
+function getLab(id){
+return LABS.find(x=>x.id===id);
+}
+
+function renderLabCards(){
+
+const grid=document.getElementById("labGrid");
+grid.innerHTML="";
+
+LABS.forEach(lab=>{
+
+const unlocked=lab.id<=state.unlocked;
+const complete=!!state.completed[lab.id];
+
+const card=document.createElement("div");
+
+card.className=
+"lab-card"+
+(unlocked?"":" locked")+
+(complete?" complete":"");
+
+card.onclick=()=>{
+if(unlocked)openLab(lab.id);
+};
+
+card.innerHTML=`
+
+<div style="position:absolute;right:10px;top:10px">
+${
+complete
+?'<span class="badge good">✓ ผ่านแล้ว</span>'
+:unlocked
+?'<span class="badge">แตะเพื่อเข้า</span>'
+:'<span class="badge bad">🔒 ล็อก</span>'
+}
+</div>
+
+<div class="lab-number">${lab.no}</div>
+<div class="lab-icon">${lab.icon}</div>
+<h3>${lab.name}</h3>
+<p>${lab.description}</p>
+`;
+
+grid.appendChild(card);
+
+});
+
+}
+
+function updateCommand(){
+
+renderLabCards();
+
+const count=Object.keys(state.completed).length;
+
+document.getElementById("missionProgressText").textContent=`${count} / 5 LAB`;
+document.getElementById("missionProgress").style.width=`${count*20}%`;
+document.getElementById("passedCount").textContent=count;
+document.getElementById("experimentCount").textContent=state.experiments.length;
+
+document.getElementById("summaryScoreDisplay").textContent=
+state.quizScore===null?"ยังไม่ทำ":`${state.quizScore} / 10`;
+
+document.getElementById("analystStatus").textContent=
+count===5?"ภารกิจครบ 5 LAB":`กำลังวิเคราะห์ LAB ${state.unlocked}`;
+
+}
+
+
+/* =========================================================
+BRIEF
+========================================================= */
+
+function openLab(id){
+
+if(id>state.unlocked){
+alert("ด่านนี้ยังไม่ปลดล็อก");
+return;
+}
+
+currentLab=id;
+
+const lab=getLab(id);
+
+fillBrief(lab);
+
+showScreen("briefScreen");
+
+setTimeout(()=>{
+resizeCanvases();
+drawBriefScene();
+},100);
+
+}
+
+function fillBrief(lab){
+
+document.getElementById("briefLabNo").textContent=lab.no;
+document.getElementById("briefTitle").textContent=lab.name;
+document.getElementById("briefName").textContent=lab.name;
+document.getElementById("briefDescription").textContent=lab.description;
+document.getElementById("briefContext").textContent=lab.context;
+document.getElementById("briefHazardBadge").textContent=`${lab.icon} ${lab.short}`;
+
+document.getElementById("briefObjectives").innerHTML=
+lab.objectives.map(x=>`<div class="objective">✓ ${x}</div>`).join("");
+
+document.getElementById("briefVariables").innerHTML=
+lab.variables.map(v=>{
+
+let value=v.value;
+
+if(v.type==="select"){
+const option=v.options.find(o=>o[0]===value);
+value=option?option[1]:value;
+}
+
+return`
+<div class="variable-chip">
+<span>${v.label}</span>
+<strong>${value}${v.unit||""}</strong>
+</div>
+`;
+
+}).join("");
+
+}
+
+
+/* =========================================================
+HYPOTHESIS
+========================================================= */
+
+function goHypothesis(){
+
+const lab=getLab(currentLab);
+
+document.getElementById("hypLabBadge").textContent=lab.no;
+document.getElementById("hypQuestion").textContent=lab.question;
+
+document.getElementById("hypothesisInput").value=
+state.hypotheses[currentLab]?.text||"";
+
+document.querySelectorAll('input[name="prediction"]').forEach(input=>{
+input.checked=input.value===(state.hypotheses[currentLab]?.direction||"");
+});
+
+showScreen("hypothesisScreen");
+
+}
+
+function saveHypothesisAndEnterLab(){
+
+const text=document.getElementById("hypothesisInput").value.trim();
+const selected=document.querySelector('input[name="prediction"]:checked');
+
+if(!selected){
+alert("กรุณาเลือกการคาดการณ์ก่อนทดลอง");
+return;
+}
+
+if(!text){
+alert("กรุณาเขียนสมมติฐานก่อนทดลอง");
+return;
+}
+
+state.hypotheses[currentLab]={
+text,
+direction:selected.value
+};
+
+enterLab(currentLab);
+
+}
+
+
+/* =========================================================
+ENTER LAB
+========================================================= */
+
+function enterLab(id){
+
+const lab=getLab(id);
+
+currentLab=id;
+
+document.getElementById("simLabNo").textContent=lab.no;
+document.getElementById("simTitle").textContent=lab.name;
+
+createControls(lab);
+resetExperiment();
+
+showScreen("labScreen");
+
+setTimeout(resizeCanvases,100);
+
+}
+
+
+/* =========================================================
+CONTROLS
+========================================================= */
+
+function createControls(lab){
+
+const container=document.getElementById("controlsContainer");
+
+container.innerHTML="";
+
+lab.variables.forEach(v=>{
+
+const wrap=document.createElement("div");
+wrap.className="control";
+
+if(v.type==="select"){
+
+wrap.innerHTML=`
+
+<div class="control-head">
+<label>${v.label}</label>
+</div>
+
+<select id="var_${v.key}">
+${v.options.map(o=>`
+<option value="${o[0]}" ${o[0]===v.value?"selected":""}>
+${o[1]}
+</option>
+`).join("")}
+</select>
+
+<div class="control-desc">${v.desc}</div>
+`;
+
+}else{
+
+wrap.innerHTML=`
+
+<div class="control-head">
+
+<label>${v.label}</label>
+
+<span id="value_${v.key}" class="control-value">
+${v.value}${v.unit||""}
+</span>
+
+</div>
+
+<input
+id="var_${v.key}"
+type="range"
+min="${v.min}"
+max="${v.max}"
+step="${v.step}"
+value="${v.value}"
+>
+
+<div class="control-desc">${v.desc}</div>
+`;
+
+}
+
+container.appendChild(wrap);
+
+const input=document.getElementById(`var_${v.key}`);
+
+input.addEventListener("input",()=>{
+updateControlValue(v);
+drawSimulation(0,null);
+});
+
+input.addEventListener("change",()=>{
+updateControlValue(v);
+drawSimulation(0,null);
+});
+
+});
+
+}
+
+function updateControlValue(v){
+
+const input=document.getElementById(`var_${v.key}`);
+
+if(!input)return;
+
+if(v.type!=="select"){
+document.getElementById(`value_${v.key}`).textContent=
+`${input.value}${v.unit||""}`;
+}
+
+}
+
+function getVariables(){
+
+const lab=getLab(currentLab);
+const values={};
+
+lab.variables.forEach(v=>{
+
+const el=document.getElementById(`var_${v.key}`);
+
+if(!el)return;
+
+values[v.key]=
+v.type==="select"?el.value:Number(el.value);
+
+});
+
+return values;
+
+}
+
+function clamp(n,min=0,max=100){
+return Math.max(min,Math.min(max,n));
+}
+
+
+/* =========================================================
+CALCULATE
+========================================================= */
+
+function calculateResult(){
+
+const v=getVariables();
+
+let severity=0;
+let area=0;
+let warning=100;
+let impact="ต่ำ";
+let message="";
+let explanation="";
+
+if(currentLab===1){
+
+const soilFactor={sand:.55,loam:1,clay:1.35}[v.soil];
+
+severity=(
+(v.rain/150)*55+
+(v.slope/100)*10+
+((100-v.vegetation)/100)*20
+)*(.78+.22*soilFactor);
+
+area=clamp(severity*.92+(v.rain/150)*8);
+
+warning=clamp(
+100-(v.rain/150)*80-(v.slope/100)*20
+);
+
+message=
+severity<25?"น้ำเริ่มสะสมเพียงเล็กน้อย":
+severity<50?"น้ำเริ่มสะสมในพื้นที่ต่ำ":
+severity<75?"ระดับน้ำเพิ่มขึ้นและเริ่มกระทบบ้านหรือถนน":
+"น้ำท่วมรุนแรง พื้นที่ได้รับผลกระทบเป็นวงกว้าง";
+
+explanation=
+`ฝน ${v.rain} มม. ทำให้น้ำเข้าสู่พื้นที่มากขึ้น `+
+`ดิน ${soilName(v.soil)} มีผลต่อการซึมน้ำ `+
+`และพืชปกคลุม ${v.vegetation}% ช่วยชะลอการไหล`;
+
+}
+
+if(currentLab===2){
+
+const coastFactor={sand:1.15,mud:1.35,rock:.55}[v.coast];
+
+severity=clamp(
+(
+(v.wave/100)*60+
+(v.wind/100)*15+
+10
+)*coastFactor-
+(v.coastVeg/100)*20
+);
+
+area=clamp(severity*1.02);
+
+warning=clamp(
+100-(v.wave/100)*70-(v.wind/100)*20
+);
+
+message=
+severity<25?"ชายฝั่งเปลี่ยนแปลงเล็กน้อย":
+severity<50?"เริ่มเห็นการพัดพาทรายออกจากชายฝั่ง":
+severity<75?"แนวชายฝั่งถอยร่นอย่างชัดเจน":
+"เกิดการกัดเซาะรุนแรง พื้นที่ชายฝั่งสูญเสียมาก";
+
+explanation=
+`คลื่นระดับ ${v.wave} และลม ${v.wind} `+
+`เพิ่มพลังงานที่กระทบชายฝั่ง `+
+`ขณะที่พืชชายฝั่ง ${v.coastVeg}% ช่วยยึดตะกอน`;
+
+}
+
+if(currentLab===3){
+
+severity=clamp(
+(v.landRain/150)*40+
+(v.landSlope/60)*30+
+(v.moisture/100)*20+
+10-
+(v.landVeg/100)*25
+);
+
+area=clamp(severity*1.05);
+
+warning=clamp(
+100-(v.landRain/150)*65-(v.moisture/100)*20
+);
+
+message=
+severity<25?"ลาดเขายังมีเสถียรภาพ":
+severity<50?"ดินเริ่มอิ่มน้ำและควรเฝ้าระวัง":
+severity<75?"มวลดินเริ่มเคลื่อนตัวลงลาดเขา":
+"เกิดการเคลื่อนตัวของมวลดินรุนแรง";
+
+explanation=
+`ฝน ${v.landRain} มม. และความชื้นเดิม ${v.moisture}% `+
+`เพิ่มน้ำในดิน ขณะที่ความลาดชัน ${v.landSlope}° `+
+`เพิ่มโอกาสการเคลื่อนตัว`;
+
+}
+
+if(currentLab===4){
+
+const buildingFactor={
+weak:1.35,
+medium:1,
+strong:.58
+}[v.building];
+
+const groundFactor={
+soft:1.30,
+normal:1,
+rock:.70
+}[v.ground];
+
+const distanceFactor=clamp(
+1-(v.distance-1)/99*.70,
+.30,
+1
+);
+
+severity=clamp(
+(v.magnitude/100)*80*
+buildingFactor*
+groundFactor*
+distanceFactor
+);
+
+area=severity;
+
+warning=clamp(
+100-(v.magnitude/100)*85
+);
+
+message=
+severity<25?"อาคารสั่นเล็กน้อย":
+severity<50?"อาคารสั่นและเริ่มมีรอยร้าวบางส่วน":
+severity<75?"เกิดรอยร้าวชัดเจนและวัสดุบางส่วนหลุด":
+"แรงสั่นรุนแรง อาคารอาจได้รับความเสียหายมาก";
+
+explanation=
+`แรงสั่น ${v.magnitude} ถูกปรับตามระยะ ${v.distance} กม. `+
+`ความแข็งแรงอาคาร และสภาพพื้นดิน`;
+
+}
+
+if(currentLab===5){
+
+const coastFactor={
+open:1.10,
+bay:1.35,
+barrier:.65
+}[v.tsunamiCoast];
+
+const distanceFactor=clamp(
+1-v.shoreDistance/1200,
+.15,
+1
+);
+
+const barrierProtection=
+1-(v.barrier/100)*.55;
+
+severity=clamp(
+(v.tsunamiHeight/20)*80*
+distanceFactor*
+coastFactor*
+barrierProtection
+);
+
+area=clamp(severity*1.08);
+
+warning=clamp(
+100-(v.tsunamiHeight/20)*85
+);
+
+message=
+severity<25?"คลื่นกระทบชายฝั่งในระดับจำกัด":
+severity<50?"น้ำเริ่มรุกเข้าสู่ชายฝั่ง":
+severity<75?"น้ำทะเลรุกเข้าสู่พื้นที่ชายฝั่งชัดเจน":
+"เกิดผลกระทบรุนแรง น้ำทะเลรุกเข้าสู่พื้นที่มาก";
+
+explanation=
+`ความสูงคลื่น ${v.tsunamiHeight.toFixed(1)} ม. `+
+`ร่วมกับระยะ ${v.shoreDistance} ม. `+
+`ลักษณะชายฝั่งและแนวป้องกัน ${v.barrier}% `+
+`กำหนดระดับพื้นที่ที่ได้รับผลกระทบ`;
+
+}
+
+if(severity<25)impact="ต่ำ";
+else if(severity<50)impact="ปานกลาง";
+else if(severity<75)impact="สูง";
+else impact="วิกฤต";
+
+return{
+variables:v,
+severity,
+area,
+warning,
+impact,
+message,
+explanation
+};
+
+}
+
+function soilName(v){
+return{sand:"ดินทราย",loam:"ดินร่วน",clay:"ดินเหนียว"}[v]||v;
+}
+
+
+/* =========================================================
+SIMULATION
+========================================================= */
+
+function runSimulation(){
+
+cancelAnimationFrame(animationId);
+
+const result=calculateResult();
+
+lastResult=result;
+
+simStart=performance.now();
+graphData=[];
+
+document.getElementById("sceneMessage").textContent=
+"กำลังจำลองเหตุการณ์...";
+
+function animate(now){
+
+const elapsed=now-simStart;
+const progress=Math.min(1,elapsed/4200);
+
+graphData.push({
+t:progress*10,
+value:result.severity*progress
+});
+
+document.getElementById("sceneTime").textContent=
+`เวลา ${(progress*10).toFixed(1)} s`;
+
+drawSimulation(progress,result);
+drawGraph();
+
+if(progress<1){
+
+animationId=requestAnimationFrame(animate);
+
+}else{
+
+document.getElementById("sceneMessage").textContent=result.message;
+
+updateResults(result);
+checkHypothesis();
+
+}
+
+}
+
+animationId=requestAnimationFrame(animate);
+
+}
+
+function resetExperiment(){
+
+cancelAnimationFrame(animationId);
+
+const lab=getLab(currentLab);
+
+lab.variables.forEach(v=>{
+
+const el=document.getElementById(`var_${v.key}`);
+
+if(!el)return;
+
+el.value=v.value;
+
+if(v.type!=="select"){
+document.getElementById(`value_${v.key}`).textContent=
+`${v.value}${v.unit||""}`;
+}
+
+});
+
+graphData=[];
+lastResult=null;
+
+document.getElementById("sceneTime").textContent="เวลา 0.0 s";
+document.getElementById("sceneMessage").textContent=
+"ตั้งค่าตัวแปรแล้วเริ่มการจำลอง";
+
+document.getElementById("riskValue").textContent="ต่ำ";
+document.getElementById("riskValue").className="risk-value low";
+
+document.getElementById("resultSeverity").textContent="0";
+document.getElementById("resultImpact").textContent="ต่ำ";
+document.getElementById("resultArea").textContent="0%";
+document.getElementById("resultWarning").textContent="ดี";
+
+document.getElementById("analysisText").textContent=
+"ระบบจะแสดงผลหลังการจำลอง";
+
+document.getElementById("hypothesisCheck").innerHTML=
+"เริ่มการจำลองก่อนตรวจสอบสมมติฐาน";
+
+document.getElementById("compareResult").innerHTML=
+"ยังไม่มีการเปรียบเทียบ";
+
+drawSimulation(0,null);
+drawGraph();
+
+}
+
+
+/* =========================================================
+RESULT
+========================================================= */
+
+function updateResults(result){
+
+document.getElementById("resultSeverity").textContent=
+result.severity.toFixed(1);
+
+document.getElementById("resultImpact").textContent=
+result.impact;
+
+document.getElementById("resultArea").textContent=
+result.area.toFixed(1)+"%";
+
+document.getElementById("resultWarning").textContent=
+result.warning>65?"ดี":
+result.warning>35?"เฝ้าระวัง":
+"เร่งด่วน";
+
+const risk=document.getElementById("riskValue");
+
+risk.textContent=result.impact;
+
+risk.className=
+"risk-value "+
+(
+result.impact==="ต่ำ"?"low":
+result.impact==="ปานกลาง"?"medium":
+result.impact==="สูง"?"high":"critical"
+);
+
+document.getElementById("analysisText").textContent=
+result.explanation;
+
+}
+
+
+/* =========================================================
+HYPOTHESIS CHECK
+========================================================= */
+
+function checkHypothesis(){
+
+if(!lastResult)return;
+
+const lab=getLab(currentLab);
+const hyp=state.hypotheses[currentLab];
+
+if(!hyp)return;
+
+const correct=hyp.direction===lab.correctDirection;
+
+const box=document.getElementById("hypothesisCheck");
+
+box.innerHTML=`
+
+<div class="hyp-result ${correct?"correct":"wrong"}">
+
+<h3>${correct?"🟢 สมมติฐานถูกต้อง":"🔴 สมมติฐานยังไม่ถูกต้อง"}</h3>
+
+<p style="font-size:10px;line-height:1.6">
+${correct
+?"การคาดการณ์ของคุณสอดคล้องกับผลการทดลอง"
+:"ผลการทดลองไม่สอดคล้องกับทิศทางที่คุณคาดการณ์ การทดลองช่วยให้เราปรับความเข้าใจได้"}
+</p>
+
+<div class="correct-answer">
+
+<strong>เฉลยที่ถูกต้อง</strong>
+
+<br><br>
+
+${lab.correctHypothesis}
+
+</div>
+
+</div>
+`;
+
+}
+
+
+/* =========================================================
+BASELINE
+========================================================= */
+
+function setBaseline(){
+
+const result=calculateResult();
+
+state.baselines[currentLab]={
+variables:JSON.parse(JSON.stringify(result.variables)),
+result:JSON.parse(JSON.stringify(result))
+};
+
+document.getElementById("compareResult").innerHTML=`
+
+<strong style="color:var(--cyan)">📌 ตั้งค่าฐานแล้ว</strong>
+
+<p class="note" style="margin-top:5px">
+เปลี่ยนตัวแปร แล้วกดเปรียบเทียบ
+</p>
+
+`;
+
+}
+
+function compareWithBaseline(){
+
+const baseline=state.baselines[currentLab];
+
+if(!baseline){
+alert("กรุณาตั้งค่าปัจจุบันเป็นค่าฐานก่อน");
+return;
+}
+
+const current=calculateResult();
+const lab=getLab(currentLab);
+const differences=[];
+
+lab.variables.forEach(v=>{
+
+const a=baseline.variables[v.key];
+const b=current.variables[v.key];
+
+if(a!==b){
+
+let da=a;
+let db=b;
+
+if(v.type==="select"){
+
+const oa=v.options.find(o=>o[0]===a);
+const ob=v.options.find(o=>o[0]===b);
+
+da=oa?oa[1]:a;
+db=ob?ob[1]:b;
+
+}else{
+
+da=`${a}${v.unit||""}`;
+db=`${b}${v.unit||""}`;
+
+}
+
+differences.push(`${v.label}: ${da} → ${db}`);
+
+}
+
+});
+
+if(!differences.length){
+
+document.getElementById("compareResult").innerHTML=
+"ยังไม่มีการเปลี่ยนตัวแปร";
+
+return;
+}
+
+const delta=current.severity-baseline.result.severity;
+
+const conclusion=
+delta>2?"ความรุนแรงเพิ่มขึ้น":
+delta<-2?"ความรุนแรงลดลง":
+"ความรุนแรงเปลี่ยนแปลงเพียงเล็กน้อย";
+
+document.getElementById("compareResult").innerHTML=`
+
+<strong style="color:var(--cyan)">🔎 ผลการเปรียบเทียบ</strong>
+
+<p class="note" style="margin-top:7px">
+${differences.join("<br>")}
+</p>
+
+<div class="compare-values">
+
+<div class="compare-value">
+<span>ค่าฐาน</span>
+<strong>${baseline.result.severity.toFixed(1)}</strong>
+</div>
+
+<div class="compare-value">
+<span>ค่าปัจจุบัน</span>
+<strong>${current.severity.toFixed(1)}</strong>
+</div>
+
+<div class="compare-value">
+<span>เปลี่ยนแปลง</span>
+<strong>${delta>=0?"+":""}${delta.toFixed(1)}</strong>
+</div>
+
+</div>
+
+<p style="margin-top:9px;font-size:10px">
+${conclusion}
+</p>
+`;
+
+}
+
+
+/* =========================================================
+SAVE EXPERIMENT
+========================================================= */
+
+function saveExperiment(){
+
+const result=lastResult||calculateResult();
+
+if(!state.hypotheses[currentLab]){
+alert("กรุณาตั้งสมมติฐานก่อน");
+return;
+}
+
+state.experiments.unshift({
+
+lab:currentLab,
+labName:getLab(currentLab).name,
+hypothesis:state.hypotheses[currentLab].text,
+variables:JSON.parse(JSON.stringify(result.variables)),
+severity:result.severity,
+area:result.area,
+impact:result.impact,
+date:new Date().toLocaleString("th-TH")
+
+});
+
+renderRecords();
+
+alert("บันทึกการทดลองเรียบร้อยแล้ว");
+
+}
+
+function renderRecords(){
+
+const section=document.getElementById("recordSection");
+
+section.classList.remove("hidden");
+
+const records=state.experiments.filter(
+x=>x.lab===currentLab
+);
+
+document.getElementById("recordCount").textContent=
+`${records.length} ครั้ง`;
+
+document.getElementById("recordList").innerHTML=
+records.map((r,i)=>`
+
+<div class="record-item">
+
+<div class="record-head">
+<strong>การทดลองครั้งที่ ${records.length-i}</strong>
+<span>${r.date}</span>
+</div>
+
+<div class="record-body">
+
+<div class="record-mini">
+<span>ความรุนแรง</span>
+${r.severity.toFixed(1)}
+</div>
+
+<div class="record-mini">
+<span>พื้นที่เสี่ยง</span>
+${r.area.toFixed(1)}%
+</div>
+
+<div class="record-mini">
+<span>ผลกระทบ</span>
+${r.impact}
+</div>
+
+</div>
+
+<div class="record-hypothesis">
+สมมติฐาน: ${escapeHtml(r.hypothesis)}
+</div>
+
+</div>
+
+`).join("");
+
+}
+
+
+/* =========================================================
+FINISH LAB
+========================================================= */
+
+function finishLab(){
+
+const result=lastResult||state.results[currentLab];
+
+if(!result){
+alert("กรุณากดเริ่มจำลองก่อนสรุปผล");
+return;
+}
+
+const lab=getLab(currentLab);
+const hyp=state.hypotheses[currentLab];
+
+if(!hyp){
+alert("กรุณาตั้งสมมติฐานก่อน");
+return;
+}
+
+const correct=hyp.direction===lab.correctDirection;
+
+let score=60;
+
+if(correct)score+=20;
+if(state.experiments.some(e=>e.lab===currentLab))score+=20;
+
+score=Math.min(100,score);
+
+state.completed[currentLab]={
+score,
+result,
+hypothesisCorrect:correct
+};
+
+state.results[currentLab]=result;
+
+if(currentLab===state.unlocked&&state.unlocked<5)
+state.unlocked++;
+
+document.getElementById("completeTitle").textContent=
+`${lab.no} ${lab.name} — เสร็จสิ้น`;
+
+document.getElementById("completeScore").textContent=score;
+
+document.getElementById("completeHypothesis").textContent=hyp.text;
+document.getElementById("completeObservation").textContent=result.message;
+
+document.getElementById("completeCheck").textContent=
+correct
+?"🟢 สมมติฐานถูกต้องและสอดคล้องกับหลักฐานจากการทดลอง"
+:"🔴 สมมติฐานยังไม่ถูกต้อง ผลการทดลองช่วยให้ปรับความเข้าใจได้";
+
+document.getElementById("completeCorrect").textContent=
+lab.correctHypothesis;
+
+document.getElementById("completeExplanation").textContent=
+result.explanation;
+
+const next=document.getElementById("nextLabButton");
+
+next.textContent=
+currentLab<5
+?`ไป ${getLab(currentLab+1).no} →`
+:"ไปแบบทดสอบหลังเรียน →";
+
+showScreen("completeScreen");
+
+}
+
+
+/* =========================================================
+NEXT
+========================================================= */
+
+function goNextLab(){
+
+if(currentLab<5){
+openLab(currentLab+1);
+}else{
+buildQuiz();
+showScreen("quizScreen");
+}
+
+}
+
+
+/* =========================================================
+QUIZ
+========================================================= */
+
+function buildQuiz(){
+
+const container=document.getElementById("quizContainer");
+
+container.innerHTML="";
+
+QUIZ.forEach((item,i)=>{
+
+const card=document.createElement("div");
+
+card.className="card quiz-card";
+
+card.innerHTML=`
+
+<div class="quiz-number">
+คำถามที่ ${i+1} / ${QUIZ.length}
+</div>
+
+<div class="quiz-question">
+${item.q}
+</div>
+
+${item.options.map((op,j)=>`
+
+<label class="option" id="option_${i}_${j}">
+<input type="radio" name="quiz_${i}" value="${j}">
+<span>${op}</span>
+</label>
+
+`).join("")}
+
+<div id="feedback_${i}" class="quiz-feedback"></div>
+
+`;
+
+container.appendChild(card);
+
+});
+
+document.getElementById("quizResult").classList.add("hidden");
+
+}
+
+function checkQuiz(){
+
+let score=0;
+
+QUIZ.forEach((item,i)=>{
+
+const selected=document.querySelector(
+`input[name="quiz_${i}"]:checked`
+);
+
+const feedback=document.getElementById(`feedback_${i}`);
+
+document.querySelectorAll(`input[name="quiz_${i}"]`)
+.forEach((input,j)=>{
+
+const option=document.getElementById(`option_${i}_${j}`);
+
+option.classList.remove(
+"selected-wrong",
+"correct-answer"
+);
+
+if(j===item.answer)
+option.classList.add("correct-answer");
+
+});
+
+if(!selected){
+
+feedback.className="quiz-feedback show wrong";
+
+feedback.innerHTML=`
+
+<strong>⚠️ ยังไม่ได้ตอบ</strong>
+<br>
+<strong>เฉลย: ${item.options[item.answer]}</strong>
+<br>
+${item.explain}
+`;
+
+return;
+}
+
+const selectedIndex=Number(selected.value);
+
+if(selectedIndex===item.answer){
+
+score++;
+
+feedback.className="quiz-feedback show correct";
+
+feedback.innerHTML=`
+
+<strong>🟢 ถูกต้อง</strong>
+<br>
+คำตอบของคุณถูกต้อง
+<br>
+${item.explain}
+`;
+
+}else{
+
+document.getElementById(
+`option_${i}_${selectedIndex}`
+).classList.add("selected-wrong");
+
+feedback.className="quiz-feedback show wrong";
+
+feedback.innerHTML=`
+
+<strong>🔴 ผิด</strong>
+<br>
+คำตอบที่คุณเลือก:
+<strong>${item.options[selectedIndex]}</strong>
+<br>
+<strong>เฉลย: ${item.options[item.answer]}</strong>
+<br>
+${item.explain}
+`;
+
+}
+
+});
+
+state.quizScore=score;
+
+const result=document.getElementById("quizResult");
+
+result.classList.remove("hidden");
+
+let grade="ควรกลับไปทบทวน LAB แล้วลองทำใหม่";
+
+if(score===10){
+grade="ยอดเยี่ยม — เข้าใจเนื้อหาครบถ้วน";
+}else if(score>=8){
+grade="ดีมาก — มีความเข้าใจเนื้อหาในระดับสูง";
+}else if(score>=6){
+grade="ผ่าน — มีความเข้าใจพื้นฐาน";
+}
+
+result.innerHTML=`
+
+<div class="eyebrow">MISSION RESULT</div>
+
+<div class="final-score">
+${score} / 10
+</div>
+
+<h3>${grade}</h3>
+
+<p class="note" style="margin-top:8px">
+ระบบแสดงผลถูก/ผิดและเฉลยของแต่ละข้อไว้ใต้คำถามแล้ว
+</p>
+
+${
+score>=7
+?
+`
+<div class="certificate">
+<strong>🏅 ผ่านภารกิจนักวิเคราะห์ภัยพิบัติ</strong>
+ได้รับคะแนนผ่านแบบทดสอบหลังเรียน
+</div>
+`
+:
+`
+<div class="certificate">
+<strong>📚 ควรทบทวนอีกครั้ง</strong>
+กลับไปทดลอง LAB ที่ยังไม่เข้าใจ แล้วทำแบบทดสอบใหม่ได้
+</div>
+`
+}
+
+<div class="btn-row"
+style="justify-content:center;margin-top:17px">
+
+<button class="btn" onclick="showScreen('commandScreen')">
+← ศูนย์บัญชาการ
+</button>
+
+<button class="btn danger" onclick="startGame()">
+↻ เริ่มเกมใหม่
+</button>
+
+</div>
+
+`;
+
+result.scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
+
+}
+
+
+/* =========================================================
+CANVAS
+========================================================= */
+
+function resizeCanvases(){
+
+resizeOne(canvas);
+resizeOne(briefCanvas);
+resizeOne(graphCanvas);
+
+drawSimulation(lastResult?1:0,lastResult);
+drawBriefScene();
+drawGraph();
+
+}
+
+function resizeOne(c){
+
+if(!c)return;
+
+const rect=c.getBoundingClientRect();
+
+if(rect.width<5||rect.height<5)return;
+
+const dpr=window.devicePixelRatio||1;
+
+c.width=Math.floor(rect.width*dpr);
+c.height=Math.floor(rect.height*dpr);
+
+const context=c.getContext("2d");
+
+context.setTransform(dpr,0,0,dpr,0,0);
+
+}
+
+
+/* =========================================================
+BRIEF
+========================================================= */
+
+function drawBriefScene(){
+
+const rect=briefCanvas.getBoundingClientRect();
+
+if(rect.width<10||rect.height<10)return;
+
+const w=rect.width;
+const h=rect.height;
+
+bctx.clearRect(0,0,w,h);
+
+bctx.fillStyle="#06131e";
+bctx.fillRect(0,0,w,h);
+
+drawHazardScene(
+bctx,
+w,
+h,
+.45,
+null
+);
+
+bctx.fillStyle="rgba(0,0,0,.55)";
+bctx.fillRect(15,h-48,300,30);
+
+bctx.fillStyle="#fff";
+bctx.font="900 11px Tahoma";
+
+bctx.fillText(
+`${getLab(currentLab).no} • ${getLab(currentLab).name}`,
+25,
+h-28
+);
+
+}
+
+
+/* =========================================================
+MAIN SCENE
+========================================================= */
+
+function drawSimulation(progress=0,result=null){
+
+const rect=canvas.getBoundingClientRect();
+
+if(rect.width<10||rect.height<10)return;
+
+const w=rect.width;
+const h=rect.height;
+
+ctx.clearRect(0,0,w,h);
+
+drawHazardScene(ctx,w,h,progress,result);
+
+}
+
+function drawHazardScene(c,w,h,p,result){
+
+if(currentLab===1)drawFlood(c,w,h,p,result);
+if(currentLab===2)drawCoast(c,w,h,p,result);
+if(currentLab===3)drawLandslide(c,w,h,p,result);
+if(currentLab===4)drawEarthquake(c,w,h,p,result);
+if(currentLab===5)drawTsunami(c,w,h,p,result);
+
+}
+
+
+/* =========================================================
+LAB 01 FLOOD
+========================================================= */
+
+function drawFlood(c,w,h,p,result){
+
+const v=result?.variables||getVariables();
+const severity=result?.severity||0;
+
+const sky=c.createLinearGradient(0,0,0,h*.7);
+sky.addColorStop(0,"#061522");
+sky.addColorStop(1,"#1b5367");
+
+c.fillStyle=sky;
+c.fillRect(0,0,w,h);
+
+for(let i=0;i<4;i++){
+
+const x=60+i*w*.23;
+const y=60+(i%2)*20;
+
+c.fillStyle="#aabac2";
+
+c.beginPath();
+c.arc(x,y,21,0,Math.PI*2);
+c.arc(x+24,y-8,28,0,Math.PI*2);
+c.arc(x+52,y,20,0,Math.PI*2);
+c.fill();
+
+}
+
+const rainAmount=Number(v.rain||0);
+
+if(rainAmount>0){
+
+const drops=Math.floor(15+rainAmount*.35);
+
+c.strokeStyle="rgba(105,220,255,.7)";
+c.lineWidth=1.4;
+
+for(let i=0;i<drops;i++){
+
+const x=(i*43+p*300)%w;
+const y=(i*61+p*500)%(h*.63);
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x-4,y+16);
+c.stroke();
+
+}
+
+}
+
+c.fillStyle="#304c39";
+
+c.beginPath();
+c.moveTo(0,h*.68);
+c.lineTo(w*.22,h*.64);
+c.lineTo(w*.45,h*.7);
+c.lineTo(w*.72,h*.65);
+c.lineTo(w,h*.7);
+c.lineTo(w,h);
+c.lineTo(0,h);
+c.closePath();
+c.fill();
+
+c.fillStyle="#3c454b";
+
+c.beginPath();
+c.moveTo(w*.36,h);
+c.lineTo(w*.56,h);
+c.lineTo(w*.61,h*.68);
+c.lineTo(w*.48,h*.68);
+c.closePath();
+c.fill();
+
+const hx=w*.12;
+const hy=h*.47;
+const hw=w*.23;
+const hh=h*.18;
+
+c.fillStyle="#d3d8d7";
+c.fillRect(hx,hy,hw,hh);
+
+c.fillStyle="#914238";
+
+c.beginPath();
+c.moveTo(hx-hw*.05,hy);
+c.lineTo(hx+hw*.5,hy-hh*.5);
+c.lineTo(hx+hw*1.05,hy);
+c.closePath();
+c.fill();
+
+c.fillStyle="#18242b";
+c.fillRect(hx+hw*.15,hy+hh*.28,hw*.2,hh*.3);
+c.fillRect(hx+hw*.62,hy+hh*.28,hw*.2,hh*.3);
+
+const vegetation=Number(v.vegetation||0);
+const plantCount=Math.round(3+vegetation/5);
+
+for(let i=0;i<plantCount;i++){
+
+const x=w*.62+(i%8)*27;
+const y=h*.63-(Math.floor(i/8)*22);
+
+c.strokeStyle="#4c3524";
+c.lineWidth=4;
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x,y-24);
+c.stroke();
+
+c.fillStyle="#23804b";
+
+c.beginPath();
+c.arc(x,y-30,13,0,Math.PI*2);
+c.fill();
+
+}
+
+const targetWater=h*(.05+severity/100*.52);
+const waterHeight=targetWater*p;
+const wy=h-waterHeight;
+
+if(waterHeight>1){
+
+const water=c.createLinearGradient(0,wy,0,h);
+
+water.addColorStop(0,"rgba(42,175,224,.8)");
+water.addColorStop(1,"rgba(5,65,105,.98)");
+
+c.fillStyle=water;
+
+c.beginPath();
+c.moveTo(0,wy);
+
+for(let x=0;x<=w;x+=20){
+c.lineTo(x,wy+Math.sin(x*.035+p*8)*4);
+}
+
+c.lineTo(w,h);
+c.lineTo(0,h);
+c.closePath();
+c.fill();
+
+}
+
+drawLabel(c,"ฝน "+rainAmount+" มม.",15,15,150);
+
+}
+
+
+/* =========================================================
+LAB 02 COASTAL EROSION
+========================================================= */
+
+function drawCoast(c,w,h,p,result){
+
+const v=result?.variables||getVariables();
+const severity=Number(result?.severity||0);
+
+c.clearRect(0,0,w,h);
+
+const sky=c.createLinearGradient(0,0,0,h*.52);
+sky.addColorStop(0,"#071b2b");
+sky.addColorStop(.55,"#0a4260");
+sky.addColorStop(1,"#63b9d3");
+
+c.fillStyle=sky;
+c.fillRect(0,0,w,h*.52);
+
+c.fillStyle="#087aa3";
+c.fillRect(0,h*.47,w,h*.53);
+
+const originalShore=w*.58;
+const erosionDistance=w*.30*(severity/100)*p;
+const currentShore=originalShore-erosionDistance;
+
+const beach=c.createLinearGradient(0,h*.55,0,h);
+
+beach.addColorStop(0,"#e0bb70");
+beach.addColorStop(.5,"#c89b58");
+beach.addColorStop(1,"#8d693f");
+
+c.fillStyle=beach;
+
+c.beginPath();
+c.moveTo(originalShore,h*.55);
+c.lineTo(w,h*.55);
+c.lineTo(w,h);
+c.lineTo(originalShore,h);
+c.closePath();
+c.fill();
+
+if(erosionDistance>1){
+
+c.fillStyle="#80603c";
+
+c.beginPath();
+c.moveTo(currentShore,h*.57);
+c.lineTo(originalShore,h*.55);
+c.lineTo(originalShore,h);
+c.lineTo(currentShore,h);
+c.closePath();
+c.fill();
+
+c.fillStyle="#674a31";
+
+c.beginPath();
+c.moveTo(currentShore,h*.60);
+c.lineTo(originalShore,h*.58);
+c.lineTo(originalShore,h*.78);
+c.lineTo(currentShore,h*.82);
+c.closePath();
+c.fill();
+
+}
+
+c.save();
+c.setLineDash([8,6]);
+c.strokeStyle="#ffd34d";
+c.lineWidth=3;
+c.beginPath();
+c.moveTo(originalShore,h*.52);
+c.lineTo(originalShore,h);
+c.stroke();
+c.restore();
+
+drawMiniTag(c,"แนวชายฝั่งเดิม",originalShore+8,h*.59,"#ffd34d");
+
+c.strokeStyle="#ff4f5e";
+c.lineWidth=4;
+
+c.beginPath();
+c.moveTo(currentShore,h*.53);
+c.quadraticCurveTo(currentShore-5,h*.56,currentShore+2,h*.62);
+c.lineTo(currentShore,h);
+c.stroke();
+
+drawMiniTag(
+c,
+"แนวชายฝั่งหลังทดลอง",
+Math.max(5,currentShore-135),
+h*.66,
+"#ff4f5e"
+);
+
+for(let row=0;row<5;row++){
+
+const baseY=h*.49+row*26;
+
+c.strokeStyle=row===0
+?"rgba(230,252,255,.95)"
+:"rgba(180,238,250,.62)";
+
+c.lineWidth=row===0?4:2;
+
+c.beginPath();
+
+for(let x=0;x<currentShore+55;x+=10){
+
+const travel=p*120+row*35;
+
+const yy=
+baseY+
+Math.sin(x*.055+travel*.035)*5;
+
+if(x===0)c.moveTo(x,yy);
+else c.lineTo(x,yy);
+
+}
+
+c.stroke();
+
+}
+
+const particleCount=Math.floor(8+severity*.45);
+
+for(let i=0;i<particleCount;i++){
+
+const travel=(p*190+i*29)%220;
+
+const x=currentShore-travel;
+const y=h*.59+(i%8)*13+Math.sin(i+p*6)*5;
+
+c.fillStyle=i%2?"#e3bd72":"#b98c4f";
+
+c.beginPath();
+c.arc(x,y,2+(i%2),0,Math.PI*2);
+c.fill();
+
+}
+
+const vegetation=Number(v.coastVeg||0);
+const plantCount=Math.max(1,Math.round(2+vegetation/8));
+
+for(let i=0;i<plantCount;i++){
+
+const x=originalShore+25+(i%7)*31;
+const y=h*.55+(i%3)*17;
+
+drawCoastalPlant(c,x,y,.7+(vegetation/100)*.45);
+
+}
+
+if(v.coast==="barrier"){
+
+const bagCount=Math.max(
+4,
+Math.round(7+Number(v.wave||0)/20+Number(v.wind||0)/25)
+);
+
+const barrierX=originalShore-8;
+
+for(let row=0;row<3;row++){
+
+for(let i=0;i<bagCount;i++){
+
+drawSandbag(
+c,
+barrierX+i*17+(row%2)*8,
+h*.73-row*15,
+15,
+10
+);
+
+}
+
+}
+
+drawMiniTag(
+c,
+"แนวป้องกัน",
+Math.max(5,barrierX-90),
+h*.78,
+"#42e8a0"
+);
+
+}
+
+if(erosionDistance>4){
+
+const ay=h*.37;
+
+c.strokeStyle="#ff4f5e";
+c.lineWidth=3;
+
+c.beginPath();
+c.moveTo(originalShore,ay);
+c.lineTo(currentShore,ay);
+c.stroke();
+
+c.fillStyle="#ff4f5e";
+
+c.beginPath();
+c.moveTo(currentShore,ay);
+c.lineTo(currentShore+10,ay-7);
+c.lineTo(currentShore+10,ay+7);
+c.closePath();
+c.fill();
+
+c.fillStyle="#fff";
+c.font="900 11px Tahoma";
+
+c.fillText(
+`ชายฝั่งถอยร่น ${erosionDistance.toFixed(0)} px`,
+Math.max(10,currentShore-135),
+ay-10
+);
+
+}
+
+drawLabel(
+c,
+`🌊 คลื่น ${v.wave} • 💨 ลม ${v.wind}`,
+15,
+15,
+205
+);
+
+}
+
+function drawCoastalPlant(c,x,y,scale){
+
+c.save();
+
+c.strokeStyle="#3f2d1d";
+c.lineWidth=3*scale;
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x,y-25*scale);
+c.stroke();
+
+c.strokeStyle="#267847";
+c.lineWidth=4*scale;
+
+c.beginPath();
+c.moveTo(x,y-12*scale);
+c.quadraticCurveTo(x-10*scale,y-22*scale,x-17*scale,y-16*scale);
+c.stroke();
+
+c.beginPath();
+c.moveTo(x,y-18*scale);
+c.quadraticCurveTo(x+10*scale,y-30*scale,x+17*scale,y-21*scale);
+c.stroke();
+
+c.restore();
+
+}
+
+function drawSandbag(c,x,y,w,h){
+
+c.save();
+
+c.fillStyle="#b79b68";
+c.strokeStyle="#725b37";
+c.lineWidth=1.5;
+
+c.beginPath();
+c.roundRect(x,y,w,h,4);
+c.fill();
+c.stroke();
+
+c.restore();
+
+}
+
+
+/* =========================================================
+LAB 03 — REALISTIC LANDSLIDE
+========================================================= */
+
+function drawLandslide(c,w,h,p,result){
+
+const v=result?.variables||getVariables();
+const severity=Number(result?.severity||0);
+
+const rain=Number(v.landRain||0);
+const slope=Number(v.landSlope||0);
+const moisture=Number(v.moisture||0);
+const vegetation=Number(v.landVeg||0);
+
+/*
+ลำดับภาพ:
+1. ภูเขาอยู่ในสภาพปกติ
+2. ฝนตก
+3. น้ำซึมเข้าสู่ชั้นดิน
+4. รอยร้าวเพิ่ม
+5. มวลดินเริ่มเลื่อน
+6. ดินถล่มลงสู่พื้นที่ด้านล่าง
+*/
+
+const sky=c.createLinearGradient(0,0,0,h*.55);
+
+sky.addColorStop(0,"#091a28");
+sky.addColorStop(.6,"#4c7180");
+sky.addColorStop(1,"#a5bdc0");
+
+c.fillStyle=sky;
+c.fillRect(0,0,w,h);
+
+const groundY=h*.78;
+
+/* พื้นที่ด้านล่าง */
+
+c.fillStyle="#31483a";
+c.fillRect(0,groundY,w,h-groundY);
+
+/* บ้านด้านล่าง */
+
+const houseX=w*.68;
+const houseY=groundY-55;
+
+c.fillStyle="#c8d0cc";
+c.fillRect(houseX,houseY,65,55);
+
+c.fillStyle="#8e3e36";
+
+c.beginPath();
+c.moveTo(houseX-7,houseY);
+c.lineTo(houseX+32,houseY-28);
+c.lineTo(houseX+72,houseY);
+c.closePath();
+c.fill();
+
+c.fillStyle="#1c2a31";
+c.fillRect(houseX+25,houseY+28,15,27);
+
+/* ภูเขา */
+
+const peakX=w*.36;
+const peakY=h*.13;
+const footX=w*.68;
+
+c.fillStyle="#4e4439";
+
+c.beginPath();
+c.moveTo(0,groundY);
+c.lineTo(w*.10,h*.66);
+c.lineTo(w*.25,h*.38);
+c.lineTo(peakX,peakY);
+c.lineTo(w*.49,h*.34);
+c.lineTo(footX,groundY);
+c.closePath();
+c.fill();
+
+/* ชั้นดิน */
+
+c.fillStyle="#725238";
+
+c.beginPath();
+c.moveTo(0,h*.70);
+c.lineTo(w*.12,h*.64);
+c.lineTo(w*.25,h*.39);
+c.lineTo(peakX,h*.16);
+c.lineTo(w*.49,h*.37);
+c.lineTo(footX,h*.72);
+c.lineTo(w,h*.78);
+c.lineTo(0,h*.78);
+c.closePath();
+c.fill();
+
+/* ชั้นดินชุ่มน้ำ */
+
+const wetness=clamp(
+moisture+
+rain/150*55,
+0,
+100
+);
+
+c.fillStyle=
+`rgba(54,70,53,${.25+.45*wetness/100})`;
+
+c.beginPath();
+c.moveTo(w*.03,h*.70);
+c.lineTo(w*.15,h*.64);
+c.lineTo(w*.27,h*.42);
+c.lineTo(peakX,h*.19);
+c.lineTo(w*.47,h*.40);
+c.lineTo(footX,h*.72);
+c.lineTo(w*.73,h*.78);
+c.lineTo(0,h*.78);
+c.closePath();
+c.fill();
+
+/* เส้นชั้นดิน */
+
+c.strokeStyle="rgba(48,34,25,.55)";
+c.lineWidth=3;
+
+for(let i=0;i<4;i++){
+
+c.beginPath();
+
+c.moveTo(
+w*.10,
+h*(.63+i*.035)
+);
+
+c.quadraticCurveTo(
+w*.34,
+h*(.42+i*.04),
+w*.66,
+h*(.70+i*.025)
+);
+
+c.stroke();
+
+}
+
+/* ฝน */
+
+if(rain>0){
+
+const drops=Math.floor(12+rain*.30);
+
+c.strokeStyle="rgba(120,215,255,.72)";
+c.lineWidth=1.5;
+
+for(let i=0;i<drops;i++){
+
+const x=(i*39+p*280)%w;
+const y=(i*53+p*360)%(h*.64);
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x-4,y+17);
+c.stroke();
+
+}
+
+}
+
+/* น้ำไหลตามผิวลาดเขา */
+
+const runoff=Math.min(1,(rain/150)*.9);
+
+if(runoff>.05){
+
+c.strokeStyle="rgba(100,190,215,.65)";
+c.lineWidth=3;
+
+for(let i=0;i<5;i++){
+
+const sx=w*.20+i*24;
+
+c.beginPath();
+c.moveTo(sx,h*.42);
+c.quadraticCurveTo(
+sx-8,
+h*.57,
+sx+15,
+h*.70
+);
+c.stroke();
+
+}
+
+}
+
+/* พืช */
+
+const plants=Math.round(2+vegetation/9);
+
+for(let i=0;i<plants;i++){
+
+const x=w*.15+(i%7)*34;
+const y=h*.58-(i%4)*18;
+
+drawSlopePlant(c,x,y,.8);
+
+}
+
+/* รอยร้าว */
+
+const crackAmount=clamp(
+(severity-25)/60,
+0,
+1
+);
+
+if(crackAmount>0){
+
+c.strokeStyle="#211914";
+c.lineWidth=2.5;
+
+for(let i=0;i<4;i++){
+
+const x=w*.30+i*25;
+
+c.beginPath();
+
+c.moveTo(x,h*.36+i*8);
+c.lineTo(x-9*crackAmount,h*.43);
+c.lineTo(x+5*crackAmount,h*.48);
+c.lineTo(x-7*crackAmount,h*.54);
+c.stroke();
+
+}
+
+}
+
+/* มวลดิน */
+
+const slideProgress=
+Math.max(
+0,
+Math.min(
+1,
+(p-(severity<35?.45:.20))/
+.60
+)
+);
+
+const massX=w*.32;
+const massY=h*.38;
+
+if(slideProgress>0){
+
+const sx=
+massX+
+slideProgress*w*.25;
+
+const sy=
+massY+
+slideProgress*h*.27;
+
+c.save();
+
+c.translate(sx-massX,sy-massY);
+
+c.fillStyle="#765238";
+
+c.beginPath();
+c.moveTo(massX,massY);
+c.lineTo(massX+85,massY+15);
+c.lineTo(massX+110,massY+65);
+c.lineTo(massX+60,massY+100);
+c.lineTo(massX-20,massY+58);
+c.closePath();
+c.fill();
+
+c.fillStyle="#57402f";
+
+for(let i=0;i<20;i++){
+
+const px=massX+(i*31)%110;
+const py=massY+(i*17)%85;
+
+c.beginPath();
+c.arc(px,py,2+(i%3),0,Math.PI*2);
+c.fill();
+
+}
+
+c.restore();
+
+/* ลูกศรแสดงการไหลลง */
+
+c.strokeStyle="#ff9e43";
+c.lineWidth=4;
+
+c.beginPath();
+
+c.moveTo(massX+50, massY-35);
+c.lineTo(massX+50+slideProgress*100,massY+15);
+c.stroke();
+
+c.fillStyle="#ff9e43";
+
+c.beginPath();
+c.moveTo(
+massX+50+slideProgress*100,
+massY+15
+);
+c.lineTo(
+massX+40+slideProgress*100,
+massY+5
+);
+c.lineTo(
+massX+57+slideProgress*100,
+massY+2
+);
+c.closePath();
+c.fill();
+
+}
+
+/* เศษดินปลายทาง */
+
+if(slideProgress>.55){
+
+const debrisProgress=(slideProgress-.55)/.45;
+
+c.fillStyle="#765238";
+
+for(let i=0;i<15;i++){
+
+const x=
+w*.45+
+debrisProgress*w*.22+
+(i*19)%70;
+
+const y=
+h*.69+
+(i*13)%50;
+
+c.beginPath();
+c.arc(x,y,2+(i%3),0,Math.PI*2);
+c.fill();
+
+}
+
+}
+
+/* ป้ายสถานะ */
+
+let status=
+p<.2?"ก่อนเกิดการเคลื่อนตัว":
+p<.45?"น้ำซึมเข้าสู่ลาดเขา":
+p<.65?"เกิดรอยร้าวและเริ่มเลื่อน":
+"มวลดินถล่มลงสู่พื้นที่ด้านล่าง";
+
+drawLabel(
+c,
+`⛰️ ${status}`,
+15,
+15,
+255
+);
+
+drawMiniTag(
+c,
+`ความชื้นในดิน ${wetness.toFixed(0)}%`,
+15,
+h*.85,
+wetness>70?"#ff4f5e":"#54dfff"
+);
+
+}
+
+function drawSlopePlant(c,x,y,s){
+
+c.strokeStyle="#3d2d1d";
+c.lineWidth=3*s;
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x,y-23*s);
+c.stroke();
+
+c.strokeStyle="#347c47";
+c.lineWidth=4*s;
+
+c.beginPath();
+c.moveTo(x,y-12*s);
+c.lineTo(x-14*s,y-20*s);
+c.stroke();
+
+c.beginPath();
+c.moveTo(x,y-17*s);
+c.lineTo(x+13*s,y-27*s);
+c.stroke();
+
+}
+
+
+/* =========================================================
+LAB 04 — REALISTIC EARTHQUAKE
+========================================================= */
+
+function drawEarthquake(c,w,h,p,result){
+
+const v=result?.variables||getVariables();
+const severity=Number(result?.severity||0);
+
+const magnitude=Number(v.magnitude||0);
+const distance=Number(v.distance||1);
+
+const buildingFactor={
+weak:1.35,
+medium:1,
+strong:.58
+}[v.building]||1;
+
+const ground=v.ground;
+
+/*
+แสดง:
+จุดกำเนิด → คลื่นสั่นสะเทือน → พื้นดินสั่น →
+อาคารโยก → รอยร้าว → เศษวัสดุ
+*/
+
+const sky=c.createLinearGradient(0,0,0,h*.65);
+sky.addColorStop(0,"#07111c");
+sky.addColorStop(1,"#273b44");
+
+c.fillStyle=sky;
+c.fillRect(0,0,w,h);
+
+const groundY=h*.72;
+
+/* พื้นดิน */
+
+c.fillStyle=ground==="soft"?"#66543e":
+ground==="rock"?"#50565a":"#4b4c40";
+
+c.fillRect(0,groundY,w,h-groundY);
+
+/* ชั้นดิน */
+
+if(ground==="soft"){
+
+c.fillStyle="#826b4d";
+
+for(let i=0;i<4;i++){
+
+c.fillRect(
+0,
+groundY+10+i*18,
+w,
+12
+);
+
+}
+
+}
+
+/* อาคาร */
+
+const bx=w*.53;
+const by=groundY;
+const bw=Math.min(105,w*.20);
+const bh=Math.min(260,h*.40);
+
+const shakeAmplitude=
+(0.5+severity/100*10)*
+buildingFactor;
+
+const shake=
+Math.sin(p*80)*shakeAmplitude;
+
+c.save();
+
+c.translate(shake,0);
+
+/* ตัวอาคาร */
+
+c.fillStyle=
+v.building==="weak"?"#7b6960":
+v.building==="strong"?"#64757c":"#69747a";
+
+c.fillRect(
+bx,
+by-bh,
+bw,
+bh
+);
+
+/* ชั้นอาคาร */
+
+c.strokeStyle="#28333a";
+c.lineWidth=3;
+
+for(let i=1;i<4;i++){
+
+c.beginPath();
+c.moveTo(bx,by-bh+i*bh/4);
+c.lineTo(bx+bw,by-bh+i*bh/4);
+c.stroke();
+
+}
+
+/* หน้าต่าง */
+
+for(let row=0;row<4;row++){
+
+for(let col=0;col<3;col++){
+
+c.fillStyle=
+p>.45&&severity>60
+?"#403c34"
+:"#d5d8c7";
+
+c.fillRect(
+bx+15+col*25,
+by-bh+18+row*45,
+12,
+17
+);
+
+}
+
+}
+
+/* เสา */
+
+c.strokeStyle="#303a40";
+c.lineWidth=5;
+
+for(let i=0;i<3;i++){
+
+c.beginPath();
+c.moveTo(bx+15+i*(bw-30)/2,by-bh);
+c.lineTo(bx+15+i*(bw-30)/2,by);
+c.stroke();
+
+}
+
+c.restore();
+
+/* รอยร้าว */
+
+const crackProgress=
+Math.max(0,Math.min(1,(p-.18)/.55));
+
+if(crackProgress>0){
+
+c.strokeStyle="#181a1b";
+c.lineWidth=3;
+
+for(let i=0;i<5;i++){
+
+const x=
+bx+20+(i%3)*27+
+shake;
+
+const y=
+by-bh+35+i*34;
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x-10*crackProgress,y+20);
+c.lineTo(x+6*crackProgress,y+35);
+c.lineTo(x-5*crackProgress,y+52);
+c.stroke();
+
+}
+
+}
+
+/* เศษวัสดุตก */
+
+if(p>.40&&severity>35){
+
+const debrisCount=Math.floor(5+severity/8);
+
+c.fillStyle="#9ca6a5";
+
+for(let i=0;i<debrisCount;i++){
+
+const fall=
+Math.max(
+0,
+(p-.40)*2
+);
+
+const x=
+bx+(i*27)%bw+
+Math.sin(i)*10;
+
+const y=
+by-bh+
+((i*37+fall*260)%180);
+
+c.fillRect(x,y,5,5);
+
+}
+
+}
+
+/* คลื่นแผ่นดินจากจุดกำเนิด */
+
+const sourceX=w*.13;
+const sourceY=groundY;
+
+for(let ring=0;ring<4;ring++){
+
+const radius=
+(p*300+ring*65)*
+(0.35+severity/150);
+
+c.strokeStyle=
+`rgba(84,223,255,${.45-ring*.08})`;
+
+c.lineWidth=2;
+
+c.beginPath();
+
+c.ellipse(
+sourceX,
+sourceY,
+radius,
+radius*.24,
+0,
+Math.PI,
+Math.PI*2
+);
+
+c.stroke();
+
+}
+
+/* จุดกำเนิด */
+
+c.fillStyle="#ff4f5e";
+
+c.beginPath();
+c.arc(sourceX,sourceY,7,0,Math.PI*2);
+c.fill();
+
+drawMiniTag(
+c,
+"จุดกำเนิด",
+sourceX-35,
+sourceY+15,
+"#ff4f5e"
+);
+
+/* ลูกศรแรงสั่น */
+
+c.strokeStyle="#54dfff";
+c.lineWidth=3;
+
+const arrowY=h*.27;
+
+c.beginPath();
+c.moveTo(w*.15,arrowY);
+c.lineTo(w*.42,arrowY);
+c.stroke();
+
+c.fillStyle="#54dfff";
+
+c.beginPath();
+c.moveTo(w*.42,arrowY);
+c.lineTo(w*.39,arrowY-8);
+c.lineTo(w*.39,arrowY+8);
+c.closePath();
+c.fill();
+
+c.fillStyle="#fff";
+c.font="900 10px Tahoma";
+c.fillText(
+"คลื่นสั่นสะเทือนเคลื่อนผ่านพื้นดิน",
+w*.15,
+arrowY-12
+);
+
+/* สถานะ */
+
+let status=
+p<.18?"ก่อนเกิดการสั่น":
+p<.42?"คลื่นสั่นสะเทือนกำลังเดินทาง":
+p<.68?"อาคารกำลังสั่นและเกิดรอยร้าว":
+"เกิดความเสียหายต่อโครงสร้าง";
+
+drawLabel(
+c,
+`🏚️ ${status}`,
+15,
+15,
+280
+);
+
+drawMiniTag(
+c,
+`ระยะ ${distance} กม. • แรงสั่น ${magnitude}`,
+15,
+h*.85,
+severity>65?"#ff4f5e":"#54dfff"
+);
+
+}
+
+
+/* =========================================================
+LAB 05 — REALISTIC TSUNAMI
+========================================================= */
+
+function drawTsunami(c,w,h,p,result){
+
+const v=result?.variables||getVariables();
+const severity=Number(result?.severity||0);
+
+const waveHeight=Number(v.tsunamiHeight||0);
+const distance=Number(v.shoreDistance||0);
+const barrier=Number(v.barrier||0);
+const coast=v.tsunamiCoast;
+
+const coastFactor={
+open:1,
+bay:1.25,
+barrier:.70
+}[coast]||1;
+
+/*
+โครงสร้างภาพ:
+ทะเลลึก → คลื่นเดินทาง → คลื่นยกตัวเมื่อใกล้ฝั่ง
+→ น้ำทะเลข้ามแนวชายหาด → น้ำรุกเข้าสู่ชุมชน
+*/
+
+const sky=c.createLinearGradient(0,0,0,h*.50);
+sky.addColorStop(0,"#07192a");
+sky.addColorStop(1,"#77b6ca");
+
+c.fillStyle=sky;
+c.fillRect(0,0,w,h);
+
+const seaTop=h*.48;
+
+/* ทะเล */
+
+const sea=c.createLinearGradient(0,seaTop,0,h);
+
+sea.addColorStop(0,"#138bb2");
+sea.addColorStop(.5,"#076b91");
+sea.addColorStop(1,"#023d5c");
+
+c.fillStyle=sea;
+c.fillRect(0,seaTop,w,h-seaTop);
+
+/* เส้นแบ่งเขตทะเล */
+
+c.strokeStyle="rgba(220,250,255,.25)";
+c.lineWidth=2;
+
+for(let y=seaTop+25;y<h;y+=30){
+
+c.beginPath();
+c.moveTo(0,y);
+c.lineTo(w,y);
+c.stroke();
+
+}
+
+/* ชายฝั่ง */
+
+const shoreX=w*.67;
+
+const land=c.createLinearGradient(shoreX,h*.53,w,h);
+
+land.addColorStop(0,"#d8b46d");
+land.addColorStop(1,"#80613f");
+
+c.fillStyle=land;
+
+c.beginPath();
+c.moveTo(shoreX,h*.53);
+c.lineTo(w,h*.53);
+c.lineTo(w,h);
+c.lineTo(shoreX,h);
+c.closePath();
+c.fill();
+
+/* พื้นที่ชุมชน */
+
+const communityY=h*.57;
+
+for(let i=0;i<4;i++){
+
+const x=shoreX+25+i*62;
+
+c.fillStyle="#d3d9d6";
+c.fillRect(x,communityY,42,31);
+
+c.fillStyle="#934139";
+
+c.beginPath();
+c.moveTo(x-5,communityY);
+c.lineTo(x+21,communityY-19);
+c.lineTo(x+47,communityY);
+c.closePath();
+c.fill();
+
+}
+
+/* แนวต้นไม้ */
+
+for(let i=0;i<4;i++){
+
+const x=shoreX+10+i*38;
+const y=h*.76;
+
+c.strokeStyle="#4b3825";
+c.lineWidth=4;
+
+c.beginPath();
+c.moveTo(x,y);
+c.lineTo(x,y-30);
+c.stroke();
+
+c.fillStyle="#287647";
+
+c.beginPath();
+c.arc(x,y-37,14,0,Math.PI*2);
+c.fill();
+
+}
+
+/* แนวป้องกัน */
+
+if(coast==="barrier"||barrier>50){
+
+const protectionH=
+18+
+barrier*.12;
+
+c.fillStyle="#777d7d";
+
+c.fillRect(
+shoreX-10,
+h*.55-protectionH,
+12,
+protectionH
+);
+
+for(let y=h*.55-protectionH;y<h*.55;y+=10){
+
+c.strokeStyle="#454b4b";
+c.lineWidth=2;
+
+c.beginPath();
+c.moveTo(shoreX-10,y);
+c.lineTo(shoreX+2,y);
+c.stroke();
+
+}
+
+drawMiniTag(
+c,
+"แนวป้องกัน",
+shoreX-100,
+h*.48,
+"#42e8a0"
+);
+
+}
+
+/* ตำแหน่งคลื่น */
+
+const approach=
+p*w*.55;
+
+const waveX=
+w*.08+approach;
+
+/* ขนาดคลื่น */
+
+const baseWave=
+35+
+waveHeight*8;
+
+const nearShoreBoost=
+waveX>shoreX-w*.30
+?(waveX-(shoreX-w*.30))/(w*.30)
+:0;
+
+const finalWave=
+baseWave*
+(1+nearShoreBoost*.75)*
+coastFactor;
+
+/* คลื่นลูกใหญ่ */
+
+c.fillStyle="#08769d";
+
+c.beginPath();
+
+c.moveTo(
+waveX-190,
+h*.57
+);
+
+c.quadraticCurveTo(
+waveX-100,
+h*.57-finalWave*.30,
+waveX-45,
+h*.57-finalWave*.72
+);
+
+c.quadraticCurveTo(
+waveX,
+h*.57-finalWave,
+waveX+55,
+h*.57-finalWave*.50
+);
+
+c.quadraticCurveTo(
+waveX+105,
+h*.57-finalWave*.15,
+waveX+170,
+h*.58
+);
+
+c.lineTo(w,h);
+c.lineTo(0,h);
+c.closePath();
+
+c.fill();
+
+/* หน้าคลื่น */
+
+c.strokeStyle="#e5fbff";
+c.lineWidth=7;
+
+c.beginPath();
+
+c.moveTo(
+waveX-85,
+h*.57-finalWave*.38
+);
+
+c.quadraticCurveTo(
+waveX-25,
+h*.57-finalWave,
+waveX+45,
+h*.57-finalWave*.48
+);
+
+c.stroke();
+
+/* ฟองคลื่น */
+
+c.fillStyle="rgba(235,253,255,.85)";
+
+for(let i=0;i<28;i++){
+
+const x=
+waveX-80+
+(i*17)%170;
+
+const y=
+h*.57-finalWave+
+(i*11)%Math.max(20,finalWave*.55);
+
+c.beginPath();
+c.arc(x,y,2+(i%3),0,Math.PI*2);
+c.fill();
+
+}
+
+/* น้ำรุกฝั่ง */
+
+const runup=
+clamp(
+severity/100*
+.90*
+p*
+(1+nearShoreBoost*.35),
+0,
+1
+);
+
+const floodWidth=
+runup*w*.38;
+
+if(floodWidth>2){
+
+const flood=c.createLinearGradient(
+shoreX-floodWidth,
+0,
+shoreX,
+0
+);
+
+flood.addColorStop(0,"rgba(20,132,170,.25)");
+flood.addColorStop(1,"rgba(31,165,202,.86)");
+
+c.fillStyle=flood;
+
+c.beginPath();
+
+c.moveTo(shoreX,h*.60);
+c.lineTo(shoreX,h);
+c.lineTo(shoreX-floodWidth,h);
+c.lineTo(shoreX-floodWidth,h*.67);
+c.quadraticCurveTo(
+shoreX-floodWidth*.55,
+h*.62,
+shoreX,
+h*.60
+);
+
+c.closePath();
+c.fill();
+
+/* น้ำรอบบ้าน */
+
+for(let i=0;i<4;i++){
+
+const x=
+shoreX-floodWidth*.55+
+i*45;
+
+const y=h*.75;
+
+c.fillStyle="rgba(70,190,220,.75)";
+
+c.beginPath();
+
+c.ellipse(
+x,
+y,
+28,
+7,
+0,
+0,
+Math.PI*2
+);
+
+c.fill();
+
+}
+
+}
+
+/* ลูกศรการรุกของน้ำ */
+
+if(runup>.08){
+
+const arrowY=h*.42;
+
+c.strokeStyle="#54dfff";
+c.lineWidth=4;
+
+c.beginPath();
+c.moveTo(shoreX+65,arrowY);
+c.lineTo(shoreX-floodWidth,arrowY);
+c.stroke();
+
+c.fillStyle="#54dfff";
+
+c.beginPath();
+c.moveTo(
+shoreX-floodWidth,
+arrowY
+);
+
+c.lineTo(
+shoreX-floodWidth+14,
+arrowY-9
+);
+
+c.lineTo(
+shoreX-floodWidth+14,
+arrowY+9
+);
+
+c.closePath();
+c.fill();
+
+c.fillStyle="#fff";
+c.font="900 10px Tahoma";
+
+c.fillText(
+"น้ำทะเลรุกเข้าสู่พื้นที่ชายฝั่ง",
+Math.max(10,shoreX-floodWidth-10),
+arrowY-12
+);
+
+}
+
+/* แสดงระยะจากชายฝั่ง */
+
+drawMiniTag(
+c,
+`ระยะจากชายฝั่ง ${distance} ม.`,
+15,
+h*.84,
+"#54dfff"
+);
+
+/* สถานะ */
+
+let status=
+p<.20
+?"คลื่นกำลังเคลื่อนจากทะเล":
+p<.45
+?"คลื่นขนาดใหญ่กำลังเข้าใกล้ชายฝั่ง":
+p<.70
+?"คลื่นยกตัวและเริ่มรุกเข้าฝั่ง":
+"น้ำทะเลรุกเข้าสู่พื้นที่ชุมชน";
+
+drawLabel(
+c,
+`🌊 ${status}`,
+15,
+15,
+300
+);
+
+}
+
+
+/* =========================================================
+LABEL
+========================================================= */
+
+function drawLabel(c,text,x,y,width){
+
+c.fillStyle="rgba(0,0,0,.65)";
+c.fillRect(x,y,width,30);
+
+c.fillStyle="#e9fbff";
+c.font="900 10px Tahoma";
+
+c.fillText(text,x+9,y+19);
+
+}
+
+function drawMiniTag(c,text,x,y,border){
+
+const width=Math.max(105,text.length*6.2+18);
+
+x=Math.max(5,Math.min(x,c.canvas.clientWidth-width-5));
+y=Math.max(5,Math.min(y,c.canvas.clientHeight-29));
+
+c.fillStyle="rgba(0,0,0,.72)";
+c.fillRect(x,y,width,24);
+
+c.strokeStyle=border;
+c.lineWidth=2;
+c.strokeRect(x,y,width,24);
+
+c.fillStyle="#fff";
+c.font="900 9px Tahoma";
+c.fillText(text,x+8,y+16);
+
+}
+
+
+/* =========================================================
+GRAPH
+========================================================= */
+
+function drawGraph(){
+
+const rect=graphCanvas.getBoundingClientRect();
+
+if(rect.width<10||rect.height<10)return;
+
+const w=rect.width;
+const h=rect.height;
+
+gctx.clearRect(0,0,w,h);
+
+gctx.fillStyle="#040d14";
+gctx.fillRect(0,0,w,h);
+
+const pad={l:40,r:15,t:18,b:28};
+
+gctx.strokeStyle="rgba(130,190,215,.1)";
+gctx.lineWidth=1;
+
+for(let i=0;i<=5;i++){
+
+const y=
+pad.t+
+(h-pad.t-pad.b)*i/5;
+
+gctx.beginPath();
+gctx.moveTo(pad.l,y);
+gctx.lineTo(w-pad.r,y);
+gctx.stroke();
+
+gctx.fillStyle="#6d8492";
+gctx.font="8px Tahoma";
+
+gctx.fillText(
+`${100-i*20}`,
+8,
+y+3
+);
+
+}
+
+for(let i=0;i<=5;i++){
+
+const x=
+pad.l+
+(w-pad.l-pad.r)*i/5;
+
+gctx.beginPath();
+gctx.moveTo(x,pad.t);
+gctx.lineTo(x,h-pad.b);
+gctx.stroke();
+
+gctx.fillStyle="#6d8492";
+
+gctx.fillText(
+`${i*2}`,
+x-4,
+h-9
+);
+
+}
+
+if(graphData.length<2){
+
+gctx.fillStyle="#59717f";
+gctx.font="10px Tahoma";
+gctx.textAlign="center";
+
+gctx.fillText(
+"กด “เริ่มจำลอง” เพื่อสร้างกราฟ",
+w/2,
+h/2
+);
+
+gctx.textAlign="left";
+
+return;
+
+}
+
+gctx.strokeStyle="#54dfff";
+gctx.lineWidth=3;
+
+gctx.beginPath();
+
+graphData.forEach((point,i)=>{
+
+const x=
+pad.l+
+point.t/10*(w-pad.l-pad.r);
+
+const y=
+pad.t+
+(1-point.value/100)*(h-pad.t-pad.b);
+
+if(i===0)gctx.moveTo(x,y);
+else gctx.lineTo(x,y);
+
+});
+
+gctx.stroke();
+
+}
+
+
+/* =========================================================
+UTIL
+========================================================= */
+
+function escapeHtml(text){
+
+return String(text)
+.replaceAll("&","&amp;")
+.replaceAll("<","&lt;")
+.replaceAll(">","&gt;")
+.replaceAll('"',"&quot;")
+.replaceAll("'","&#039;");
+
+}
+
+
+/* =========================================================
+WINDOW
+========================================================= */
+
+window.addEventListener("resize",resizeCanvases);
+
+window.addEventListener("load",()=>{
+
+buildQuiz();
+renderLabCards();
+updateCommand();
+
+setTimeout(resizeCanvases,250);
+
+});
+
+</script>
+
+</body>
+</html>
